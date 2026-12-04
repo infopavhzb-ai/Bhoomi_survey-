@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="भूमि सर्वे" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0NTMyZCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxNTgwM2QiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTY4IiBmaWxsPSIjZjBmZGY0IiBmaWxsLW9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iI2ZhY2MxNSIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogIDwhLS0gQ29tcGFzcyBuZWVkbGUgJiBsYW5kIGdyaWQgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIyNTYsMTEyIDI5MiwyNTYgMjU2LDIzMiAyMjAsMjU2IiBmaWxsPSIjZmFjYzE1Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIyNTYsNDAwIDIyMCwyNTYgMjU2LDI4MCAyOTIsMjU2IiBmaWxsPSIjZGNmY2U3Ii8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTQ1MzJkIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8dGV4dCB4PSIyNTYiIHk9IjQ1OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmFjYzE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7gpLjgpLDgpY3gpLXgpYcg4KSQ4KSqPC90ZXh0Pgo8L3N2Zz4=" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0NTMyZCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxNTgwM2QiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTY4IiBmaWxsPSIjZjBmZGY0IiBmaWxsLW9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iI2ZhY2MxNSIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogIDwhLS0gQ29tcGFzcyBuZWVkbGUgJiBsYW5kIGdyaWQgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIyNTYsMTEyIDI5MiwyNTYgMjU2LDIzMiAyMjAsMjU2IiBmaWxsPSIjZmFjYzE1Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIyNTYsNDAwIDIyMCwyNTYgMjU2LDI4MCAyOTIsMjU2IiBmaWxsPSIjZGNmY2U3Ii8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTQ1MzJkIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8dGV4dCB4PSIyNTYiIHk9IjQ1OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmFjYzE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7gpLjgpLDgpY3gpLXgpYcg4KSQ4KSqPC90ZXh0Pgo8L3N2Zz4=" />
+  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json;charset=utf-8,{"name": "प्रिज्मेटिक कम्पास भूमि सर्वे एवं बंटवारा", "short_name": "भूमि सर्वे", "description": "हजारीबाग मानक (1 कट्ठा = 4 डिसमिल) पर आधारित प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा वेब ऐप", "start_url": "./", "display": "standalone", "background_color": "%2314532d", "theme_color": "%2314532d", "orientation": "portrait-primary", "icons": [{"src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0NTMyZCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxNTgwM2QiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTY4IiBmaWxsPSIjZjBmZGY0IiBmaWxsLW9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iI2ZhY2MxNSIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDExMiAyOTIsMjU2IDI1NiwyMzIgMjIwLDI1NiIgZmlsbD0iI2ZhY2MxNSIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDQwMCAyMjAsMjU2IDI1NiwyODAgMjkyLDI1NiIgZmlsbD0iI2RjZmNlNyIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjIiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzE0NTMyZCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPHRleHQgeD0iMjU2IiB5PSI0NTgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZhY2MxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4KS44KSw4KWN4KS14KWHIOCkkOCkqjwvdGV4dD4KPC9zdmc+", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any maskable"}]}"name": "प्रिज्मेटिक कम्पास भूमि सर्वे एवं बंटवारा", "short_name": "भूमि सर्वे", "description": "हजारीबाग मानक (1 कट्ठा = 4 डिसमिल) पर आधारित प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा वेब ऐप", "start_url": "./", "display": "standalone", "background_color": "%2314532d", "theme_color": "%2314532d", "orientation": "portrait-primary", "icons": [{"src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0NTMyZCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxNTgwM2QiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTY4IiBmaWxsPSIjZjBmZGY0IiBmaWxsLW9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iI2ZhY2MxNSIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogIDwhLS0gQ29tcGFzcyBuZWVkbGUgJiBsYW5kIGdyaWQgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIyNTYsMTEyIDI5MiwyNTYgMjU2LDIzMiAyMjAsMjU2IiBmaWxsPSIjZmFjYzE1Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIyNTYsNDAwIDIyMCwyNTYgMjU2LDI4MCAyOTIsMjU2IiBmaWxsPSIjZGNmY2U3Ii8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTQ1MzJkIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8dGV4dCB4PSIyNTYiIHk9IjQ1OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmFjYzE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7gpLjgpLDgpY3gpLXgpYcg4KSQ4KSqPC90ZXh0Pgo8L3N2Zz4=", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any maskable"}]}" />
   <title>प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा (हजारीबाग मानक)</title>
   <style>
     :root {
@@ -25,6 +33,24 @@
       color: var(--text);
       line-height: 1.45;
       padding-bottom: 40px;
+    }
+    .app-install-bar {
+      display: none;
+      background: #fef9c3;
+      color: #713f12;
+      border-bottom: 1px solid #facc15;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .app-install-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
@@ -232,6 +258,12 @@
   </style>
 </head>
 <body>
+  <div class="app-install-bar no-print" id="pwaInstallBar">
+    <div class="app-install-inner">
+      <span>📱 ऐप को फ़ोन की होम स्क्रीन पर ऐप की तरह इंस्टॉल करें</span>
+      <button type="button" class="btn btn-primary" style="padding:5px 11px;font-size:12px;" id="pwaInstallBtn">⬇️ ऐप इंस्टॉल करें</button>
+    </div>
+  </div>
   <header>
     <div class="header-inner">
       <div>
@@ -1271,6 +1303,60 @@
       loadSamplePlot();
       renderSavedRecords();
     })();
+
+    // PWA Install prompt handler & service worker registration
+    (function setupPWA() {
+      let deferredPrompt = null;
+      const bar = document.getElementById("pwaInstallBar");
+      const btn = document.getElementById("pwaInstallBtn");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (bar) bar.style.display = "block";
+      });
+
+      if (btn) {
+        btn.addEventListener("click", async () => {
+          if (!deferredPrompt) {
+            alert("Chrome के मेनू (⋮) से 'Add to Home screen' या 'Install app' चुनें।");
+            return;
+          }
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (bar) bar.style.display = "none";
+        });
+      }
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'bhumi-survey-v1';
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                return cached || fetch(event.request).then((resp) => {
+                  const copy = resp.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                  return resp;
+                }).catch(() => cached);
+              })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
   </script>
 </body>
 </html>
