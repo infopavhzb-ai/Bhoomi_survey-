@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा (हजारीबाग मानक)</title>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-2: #166534;
+      --accent: #facc15;
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --soft: #f0fdf4;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 16px 18px;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.2);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { font-size: 20px; font-weight: 800; }
+    header p { font-size: 12.5px; color: #dcfce7; margin-top: 2px; }
+    .std-badge {
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 14px auto;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 8px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 3px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--soft);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 6px;
+      text-align: center;
+    }
+    th {
+      background: #dcfce7;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    td input, td select {
+      padding: 5px 6px;
+      font-size: 12.5px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: var(--primary); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 5px 8px; font-size: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .info-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .ok-box {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .area-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .area-tile {
+      background: var(--soft);
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .area-tile small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .area-tile strong { font-size: 14.5px; color: var(--primary); }
+    canvas {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      display: block;
+      margin-top: 6px;
+    }
+    .admin-panel {
+      display: none;
+      border: 2px solid var(--primary);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .amin-banner {
+      background: #fef9c3;
+      border: 1px solid #facc15;
+      color: #713f12;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 6px;
+      font-size: 12.5px;
+    }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .container { display: block; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>🧭 प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा</h1>
+        <p id="headerAminInfo">अमीन/सर्वेयर: — | संपर्क: —</p>
+      </div>
+      <div class="std-badge">हजारीबाग मानक: 1 कट्ठा = 4 डिसमिल</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Left Column: Survey & Partition Inputs -->
+    <div>
+      <div class="card">
+        <h2>
+          <span>📋 खाता, प्लॉट एवं अमीन विवरण</span>
+          <button type="button" class="btn btn-outline no-print" onclick="toggleAdminBox()">⚙️ एडमिन पैनल</button>
+        </h2>
+
+        <div class="amin-banner" id="activeAminDisplay">
+          अमीन/सर्वेयर: <span id="dispAminName">निर्धारित नहीं</span> | मोबाइल: <span id="dispAminPhone">8210481088</span>
+        </div>
+
+        <div class="admin-panel no-print" id="adminPanelBox">
+          <h3 style="font-size:14px;color:var(--primary);margin-bottom:8px;">⚙️ एडमिन पैनल — अमीन / सर्वेयर विवरण</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>अमीन / सर्वेयर का नाम</label>
+              <input type="text" id="admAminName" placeholder="अमीन का पूरा नाम लिखें" oninput="saveAminDetails()" />
+            </div>
+            <div class="field">
+              <label>अमीन / सर्वेयर का मोबाइल नंबर</label>
+              <input type="tel" id="admAminPhone" placeholder="10 अंकों का नंबर" oninput="saveAminDetails()" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="saveAminDetails(); alert('✅ अमीन का नाम और नंबर सेव हो गया!');">💾 विवरण सेव करें</button>
+            <button type="button" class="btn btn-outline" onclick="toggleAdminBox()">बंद करें</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>मौज़ा / ग्राम</label>
+            <input type="text" id="plotMouza" placeholder="जैसे: मेरु" oninput="recalcAll()" />
+          </div>
+          <div class="field">
+            <label>खाता संख्या</label>
+            <input type="text" id="plotKhata" placeholder="जैसे: 45" oninput="recalcAll()" />
+          </div>
+          <div class="field">
+            <label>प्लॉट / खेसरा संख्या</label>
+            <input type="text" id="plotKhesra" placeholder="जैसे: 112" oninput="recalcAll()" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>रैयत / मालिक का नाम</label>
+            <input type="text" id="plotOwner" placeholder="रैयत का नाम" oninput="recalcAll()" />
+          </div>
+          <div class="field">
+            <label>सर्वे दिनांक</label>
+            <input type="date" id="plotDate" onchange="recalcAll()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📐 कम्पास सर्वे स्टेशन (FB / BB व दूरी)</span>
+          <span style="font-size:12px;color:var(--muted);">स्केल: ऑटो-फिट (सही अनुपात)</span>
+        </h2>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>बियरिंग पद्धति</label>
+            <select id="bearingMode" onchange="recalcAll()">
+              <option value="WCB" selected>WCB (0° – 360°)</option>
+              <option value="QB">Quadrant (N/S ° E/W)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>दूरी की इकाई</label>
+            <select id="distUnit" onchange="recalcAll()">
+              <option value="link" selected>कड़ी (Gunter's Link)</option>
+              <option value="ft">फीट (Feet)</option>
+              <option value="m">मीटर (Meter)</option>
+              <option value="yard">गज़ (Yard)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>क्लोजिंग त्रुटि सुधार</label>
+            <select id="bowditchMode" onchange="recalcAll()">
+              <option value="on" selected>चालू (Bowditch Rule)</option>
+              <option value="off">बंद (Raw रीजन/रीडिंग)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>मेड़</th>
+                <th>फॉरवर्ड बियरिंग (FB)</th>
+                <th>बैकवर्ड बियरिंग (BB)</th>
+                <th>दूरी</th>
+                <th>हटाएं</th>
+              </tr>
+            </thead>
+            <tbody id="stationBody"></tbody>
+          </table>
+        </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" onclick="addStation()">➕ नया स्टेशन जोड़ें</button>
+          <button type="button" class="btn btn-accent" onclick="fixLocalAttraction()">🧲 स्थानीय आकर्षण सुधारें (औसत FB/BB)</button>
+          <button type="button" class="btn btn-outline" onclick="loadSamplePlot()">🔄 नमूना प्लॉट लोड करें</button>
+        </div>
+
+        <div id="attractionStatus" class="ok-box">स्थानीय आकर्षण जाँच: सभी स्टेशनों पर FB और BB का अंतर 1° के भीतर है।</div>
+        <div id="closingStatus" class="info-box">क्लोजिंग त्रुटि: गणना के लिए तैयार।</div>
+      </div>
+
+      <div class="card">
+        <h2><span>✂️ हिस्सा / बंटवारा एवं खूँटी माप (Pegging)</span></h2>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>बंटवारे की माप इकाई चुनें</label>
+            <select id="partUnit" onchange="onPartUnitChange()">
+              <option value="decimal" selected>डिसमिल (Decimal)</option>
+              <option value="sqft">वर्ग फीट (Sq. Ft.)</option>
+              <option value="sqm">वर्ग मीटर (Sq. Mt.)</option>
+              <option value="sqlink">वर्ग कड़ी (Sq. Link)</option>
+              <option value="kattha">कट्ठा (1 कट्ठा = 4 डिसमिल)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>बंटवारे की दिशा / मेड़</label>
+            <select id="partDir" onchange="recalcAll()">
+              <option value="NS">उत्तर से दक्षिण (North → South)</option>
+              <option value="EW">पूरब से पश्चिम (East → West)</option>
+              <option value="PARALLEL">चुनी हुई मेड़ के समानांतर (Parallel)</option>
+            </select>
+          </div>
+          <div class="field" id="parallelEdgeWrap" style="display:none;">
+            <label>समानांतर आधार मेड़</label>
+            <select id="parallelEdgeSel" onchange="recalcAll()"></select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>हिस्सेदार का नाम</th>
+                <th id="partInputColHeader">हिस्सा (डिसमिल)</th>
+                <th>अन्य इकाइयों में हिस्सा</th>
+                <th>हटाएं</th>
+              </tr>
+            </thead>
+            <tbody id="sharesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" onclick="addShareRow()">➕ हिस्सेदार जोड़ें</button>
+          <button type="button" class="btn btn-outline" onclick="splitEqually()">⚖️ बराबर बांटें</button>
+        </div>
+
+        <div id="shareBalanceBox" class="info-box">बंटवारा शेष स्थिति यहाँ दिखेगी।</div>
+      </div>
+    </div>
+
+    <!-- Right Column: Area, Map & Pegging Details -->
+    <div>
+      <div class="card">
+        <h2><span>📊 कुल रकबा (हजारीबाग मानक: 1 कट्ठा = 4 डिसमिल)</span></h2>
+        <div class="area-cards">
+          <div class="area-tile"><small>कुल डिसमिल</small><strong id="outDecimal">0.000</strong></div>
+          <div class="area-tile"><small>कुल कट्ठा (÷4)</small><strong id="outKattha">0.000</strong></div>
+          <div class="area-tile"><small>वर्ग फीट</small><strong id="outSqFt">0.00</strong></div>
+          <div class="area-tile"><small>वर्ग कड़ी</small><strong id="outSqLink">0</strong></div>
+          <div class="area-tile"><small>एकड़ / वर्ग मी.</small><strong id="outAcreSqM">0.0000 / 0.0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>🗺️ सर्वे नक्शा एवं बंटवारा रेखा</span>
+          <span style="font-size:11.5px;color:var(--muted);">नक्शा स्केल: ऑटो-फिट (आनुपातिक)</span>
+        </h2>
+        <canvas id="mapCanvas" width="760" height="500"></canvas>
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" onclick="downloadMapPNG()">🖼️ नक्शा PNG डाउनलोड करें</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ प्रिंट / PDF रिपोर्ट</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>📍 खूँटी गड़ने की सटीक दूरी (Pegging Measurement)</span></h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>हिस्सा / खूँटी</th>
+                <th>दिया गया रकबा</th>
+                <th>खूँटी-1 (आधार कोने से दूरी)</th>
+                <th>खूँटी-2 (विपरीत मेड़ से दूरी)</th>
+                <th>बंटवारा मेड़ लंबाई</th>
+              </tr>
+            </thead>
+            <tbody id="peggingBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2><span>💾 सहेजे गए सर्वे रिकॉर्ड</span></h2>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveSurveyRecord()">💾 वर्तमान सर्वे सेव करें</button>
+          <button type="button" class="btn btn-outline" onclick="clearSavedRecords()">🗑️ सभी रिकॉर्ड हटाएं</button>
+        </div>
+        <div id="savedRecordsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // हजारीबाग मानक: 1 कट्ठा = 4 डिसमिल = 1,742.4 वर्ग फीट = 4,000 वर्ग कड़ी
+    // 1 डिसमिल = 435.6 वर्ग फीट = 1,000 वर्ग कड़ी; 1 गुंटा कड़ी = 0.66 फीट
+    const SQFT_PER_DECIMAL = 435.6;
+    const SQLINK_PER_DECIMAL = 1000.0;
+    const DECIMAL_PER_KATTHA = 4.0;
+    const SQFT_PER_SQM = 10.7639104167;
+    const FT_PER_LINK = 0.66;
+    const FT_PER_M = 3.280839895;
+    const FT_PER_YARD = 3.0;
+
+    const AMIN_STORAGE_KEY = "hzb_amin_details_v1";
+    const RECORDS_STORAGE_KEY = "hzb_survey_records_v1";
+
+    let stations = [];
+    let shares = [];
+    let lastAdjustedPolygon = [];
+    let lastPartitionLines = [];
+    let lastPeggingRows = [];
+    let lastTotalSqFt = 0;
+
+    function getAminDetails() {
+      try {
+        const d = JSON.parse(localStorage.getItem(AMIN_STORAGE_KEY));
+        if (d && typeof d === "object") {
+          return {
+            name: d.name || "",
+            phone: d.phone || "8210481088"
+          };
+        }
+      } catch (e) {}
+      return { name: "", phone: "8210481088" };
+    }
+
+    function saveAminDetails() {
+      const nameEl = document.getElementById("admAminName");
+      const phoneEl = document.getElementById("admAminPhone");
+      const details = {
+        name: nameEl ? nameEl.value.trim() : "",
+        phone: phoneEl ? phoneEl.value.trim() : "8210481088"
+      };
+      localStorage.setItem(AMIN_STORAGE_KEY, JSON.stringify(details));
+      renderAminDetails();
+    }
+
+    function renderAminDetails() {
+      const d = getAminDetails();
+      const nameText = d.name ? d.name : "निर्धारित नहीं";
+      const phoneText = d.phone ? d.phone : "—";
+      document.getElementById("dispAminName").innerText = nameText;
+      document.getElementById("dispAminPhone").innerText = phoneText;
+      document.getElementById("headerAminInfo").innerText = `अमीन/सर्वेयर: ${nameText} | संपर्क: ${phoneText}`;
+    }
+
+    function toggleAdminBox() {
+      const box = document.getElementById("adminPanelBox");
+      const isOpen = box.style.display === "block";
+      if (!isOpen) {
+        const d = getAminDetails();
+        document.getElementById("admAminName").value = d.name;
+        document.getElementById("admAminPhone").value = d.phone;
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function toFeet(val, unit) {
+      const v = Number(val) || 0;
+      if (unit === "link") return v * FT_PER_LINK;
+      if (unit === "m") return v * FT_PER_M;
+      if (unit === "yard") return v * FT_PER_YARD;
+      return v;
+    }
+
+    function fromFeet(ftVal, unit) {
+      const f = Number(ftVal) || 0;
+      if (unit === "link") return f / FT_PER_LINK;
+      if (unit === "m") return f / FT_PER_M;
+      if (unit === "yard") return f / FT_PER_YARD;
+      return f;
+    }
+
+    function parseBearingToDeg(str, mode) {
+      if (!str) return NaN;
+      const clean = String(str).trim().toUpperCase();
+      if (mode === "WCB") {
+        const num = parseFloat(clean.replace(/[^\d.-]/g, ""));
+        if (isNaN(num)) return NaN;
+        return ((num % 360) + 360) % 360;
+      } else {
+        // Quadrant bearing like N 45 E or S30W
+        const m = clean.match(/^([NS])\s*(\d+(?:\.\d+)?)\s*([EW])$/);
+        if (!m) {
+          const num = parseFloat(clean);
+          return isNaN(num) ? NaN : ((num % 360) + 360) % 360;
+        }
+        const ns = m[1];
+        const ang = parseFloat(m[2]);
+        const ew = m[3];
+        if (ns === "N" && ew === "E") return ang;
+        if (ns === "S" && ew === "E") return 180 - ang;
+        if (ns === "S" && ew === "W") return 180 + ang;
+        if (ns === "N" && ew === "W") return 360 - ang;
+        return NaN;
+      }
+    }
+
+    function formatDegToMode(deg, mode) {
+      const d = ((Number(deg) % 360) + 360) % 360;
+      if (mode === "WCB") return d.toFixed(1) + "°";
+      if (d <= 90) return `N ${d.toFixed(1)}° E`;
+      if (d <= 180) return `S ${(180 - d).toFixed(1)}° E`;
+      if (d <= 270) return `S ${(d - 180).toFixed(1)}° W`;
+      return `N ${(360 - d).toFixed(1)}° W`;
+    }
+
+    function addStation(fb = "0", bb = "180", dist = "100") {
+      stations.push({ fb: String(fb), bb: String(bb), dist: String(dist) });
+      renderStationRows();
+      recalcAll();
+    }
+
+    function deleteStation(idx) {
+      if (stations.length <= 3) {
+        alert("कम से कम 3 स्टेशन (मेड़) आवश्यक हैं।");
+        return;
+      }
+      stations.splice(idx, 1);
+      renderStationRows();
+      recalcAll();
+    }
+
+    function renderStationRows() {
+      const tbody = document.getElementById("stationBody");
+      const mode = document.getElementById("bearingMode").value;
+      const phFb = mode === "WCB" ? "0–360°" : "N 45 E";
+      const phBb = mode === "WCB" ? "0–360°" : "S 45 W";
+      tbody.innerHTML = stations.map((st, i) => {
+        const nextIdx = (i + 1) % stations.length;
+        const label = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + nextIdx)}`;
+        return `
+          <tr>
+            <td><strong>${label}</strong></td>
+            <td><input type="text" value="${st.fb}" placeholder="${phFb}" oninput="stations[${i}].fb=this.value;recalcAll();" /></td>
+            <td><input type="text" value="${st.bb}" placeholder="${phBb}" oninput="stations[${i}].bb=this.value;recalcAll();" /></td>
+            <td><input type="number" step="any" value="${st.dist}" oninput="stations[${i}].dist=this.value;recalcAll();" /></td>
+            <td><button type="button" class="btn btn-danger" onclick="deleteStation(${i})">✕</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function fixLocalAttraction() {
+      const mode = document.getElementById("bearingMode").value;
+      stations.forEach((st) => {
+        const fb = parseBearingToDeg(st.fb, mode);
+        const bb = parseBearingToDeg(st.bb, mode);
+        if (!isNaN(fb) && !isNaN(bb)) {
+          const oppFb = (bb + 180) % 360;
+          let diff = Math.abs(fb - oppFb);
+          if (diff > 180) diff = 360 - diff;
+          if (diff > 1.0) {
+            // Circular average of fb and oppFb
+            const rad1 = (fb * Math.PI) / 180;
+            const rad2 = (oppFb * Math.PI) / 180;
+            const avgRad = Math.atan2(
+              (Math.sin(rad1) + Math.sin(rad2)) / 2,
+              (Math.cos(rad1) + Math.cos(rad2)) / 2
+            );
+            const avgFb = ((avgRad * 180) / Math.PI + 360) % 360;
+            const avgBb = (avgFb + 180) % 360;
+            st.fb = formatDegToMode(avgFb, mode).replace("°", "");
+            st.bb = formatDegToMode(avgBb, mode).replace("°", "");
+          }
+        }
+      });
+      renderStationRows();
+      recalcAll();
+    }
+
+    function loadSamplePlot() {
+      document.getElementById("plotMouza").value = "मेरु";
+      document.getElementById("plotKhata").value = "28";
+      document.getElementById("plotKhesra").value = "104";
+      document.getElementById("plotOwner").value = "राजेश प्रसाद";
+      document.getElementById("bearingMode").value = "WCB";
+      document.getElementById("distUnit").value = "link";
+      stations = [
+        { fb: "0", bb: "180", dist: "200" },
+        { fb: "90", bb: "270", dist: "150" },
+        { fb: "180", bb: "0", dist: "200" },
+        { fb: "270", bb: "90", dist: "150" }
+      ];
+      shares = [
+        { name: "हिस्सेदार 1", val: "15" },
+        { name: "हिस्सेदार 2", val: "15" }
+      ];
+      renderStationRows();
+      renderShareRows();
+      recalcAll();
+    }
+
+    function getPartUnitLabel(u) {
+      if (u === "sqft") return "वर्ग फीट";
+      if (u === "sqm") return "वर्ग मीटर";
+      if (u === "sqlink") return "वर्ग कड़ी";
+      if (u === "kattha") return "कट्ठा";
+      return "डिसमिल";
+    }
+
+    function unitToSqFt(val, unit) {
+      const v = Number(val) || 0;
+      if (unit === "sqft") return v;
+      if (unit === "sqm") return v * SQFT_PER_SQM;
+      if (unit === "sqlink") return (v / SQLINK_PER_DECIMAL) * SQFT_PER_DECIMAL;
+      if (unit === "kattha") return v * DECIMAL_PER_KATTHA * SQFT_PER_DECIMAL;
+      return v * SQFT_PER_DECIMAL; // decimal
+    }
+
+    function sqFtToUnit(sqftVal, unit) {
+      const f = Number(sqftVal) || 0;
+      if (unit === "sqft") return f;
+      if (unit === "sqm") return f / SQFT_PER_SQM;
+      if (unit === "sqlink") return (f / SQFT_PER_DECIMAL) * SQLINK_PER_DECIMAL;
+      if (unit === "kattha") return f / (DECIMAL_PER_KATTHA * SQFT_PER_DECIMAL);
+      return f / SQFT_PER_DECIMAL; // decimal
+    }
+
+    function onPartUnitChange() {
+      const u = document.getElementById("partUnit").value;
+      document.getElementById("partInputColHeader").innerText = `हिस्सा (${getPartUnitLabel(u)})`;
+      renderShareRows();
+      recalcAll();
+    }
+
+    function addShareRow(name = "", val = "5") {
+      const idx = shares.length + 1;
+      shares.push({ name: name || `हिस्सेदार ${idx}`, val: String(val) });
+      renderShareRows();
+      recalcAll();
+    }
+
+    function deleteShareRow(i) {
+      if (shares.length <= 1) {
+        alert("कम से कम 1 हिस्सेदार की पंक्ति रखनी होगी।");
+        return;
+      }
+      shares.splice(i, 1);
+      renderShareRows();
+      recalcAll();
+    }
+
+    function splitEqually() {
+      if (lastTotalSqFt <= 0 || shares.length === 0) return;
+      const u = document.getElementById("partUnit").value;
+      const eachSqFt = lastTotalSqFt / shares.length;
+      const eachVal = sqFtToUnit(eachSqFt, u);
+      shares.forEach((s) => {
+        s.val = eachVal.toFixed(2);
+      });
+      renderShareRows();
+      recalcAll();
+    }
+
+    function formatAllConversions(sqftVal) {
+      const dec = sqftVal / SQFT_PER_DECIMAL;
+      const kat = dec / DECIMAL_PER_KATTHA;
+      const sql = dec * SQLINK_PER_DECIMAL;
+      const sqm = sqftVal / SQFT_PER_SQM;
+      return `${dec.toFixed(2)} डि. | ${kat.toFixed(2)} क. | ${sqftVal.toFixed(1)} वर्ग फीट | ${Math.round(sql)} वर्ग कड़ी | ${sqm.toFixed(1)} वर्ग मी.`;
+    }
+
+    function renderShareRows() {
+      const u = document.getElementById("partUnit").value;
+      document.getElementById("partInputColHeader").innerText = `हिस्सा (${getPartUnitLabel(u)})`;
+      const tbody = document.getElementById("sharesBody");
+      tbody.innerHTML = shares.map((sh, i) => {
+        const sqft = unitToSqFt(sh.val, u);
+        return `
+          <tr>
+            <td><input type="text" value="${sh.name}" oninput="shares[${i}].name=this.value;recalcAll();" /></td>
+            <td><input type="number" step="any" min="0" value="${sh.val}" oninput="shares[${i}].val=this.value;recalcAll();" /></td>
+            <td style="text-align:left;font-size:11.5px;">${formatAllConversions(sqft)}</td>
+            <td><button type="button" class="btn btn-danger" onclick="deleteShareRow(${i})">✕</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function polygonAreaSqFt(pts) {
+      if (!pts || pts.length < 3) return 0;
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % pts.length];
+        sum += (p1.x * p2.y - p2.x * p1.y);
+      }
+      return Math.abs(sum) / 2;
+    }
+
+    function updateParallelEdgeSelect() {
+      const dir = document.getElementById("partDir").value;
+      const wrap = document.getElementById("parallelEdgeWrap");
+      const sel = document.getElementById("parallelEdgeSel");
+      wrap.style.display = dir === "PARALLEL" ? "block" : "none";
+      const prev = sel.value;
+      sel.innerHTML = stations.map((st, i) => {
+        const n = (i + 1) % stations.length;
+        const lbl = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + n)}`;
+        return `<option value="${i}">मेड़ ${lbl} के समानांतर</option>`;
+      }).join("");
+      if (prev && Number(prev) < stations.length) sel.value = prev;
+    }
+
+    // Clip polygon along half-plane (a*x + b*y <= c)
+    function clipPolygonHalfPlane(poly, a, b, c) {
+      if (!poly || poly.length === 0) return [];
+      const out = [];
+      const inside = (p) => (a * p.x + b * p.y) <= c + 1e-9;
+      const intersect = (p1, p2) => {
+        const d1 = a * p1.x + b * p1.y - c;
+        const d2 = a * p2.x + b * p2.y - c;
+        const denom = d1 - d2;
+        if (Math.abs(denom) < 1e-12) return { x: p1.x, y: p1.y };
+        const t = d1 / denom;
+        return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+      };
+      for (let i = 0; i < poly.length; i++) {
+        const curr = poly[i];
+        const next = poly[(i + 1) % poly.length];
+        const inCurr = inside(curr);
+        const inNext = inside(next);
+        if (inCurr && inNext) {
+          out.push(next);
+        } else if (inCurr && !inNext) {
+          out.push(intersect(curr, next));
+        } else if (!inCurr && inNext) {
+          out.push(intersect(curr, next));
+          out.push(next);
+        }
+      }
+      return out;
+    }
+
+    function computePartition(poly, totalSqFt) {
+      lastPartitionLines = [];
+      lastPeggingRows = [];
+      const u = document.getElementById("partUnit").value;
+      const uLbl = getPartUnitLabel(u);
+      const dir = document.getElementById("partDir").value;
+
+      if (!poly || poly.length < 3 || totalSqFt <= 0) {
+        document.getElementById("peggingBody").innerHTML = `<tr><td colspan="5">मान्य सर्वे प्लॉट डालें।</td></tr>`;
+        return;
+      }
+
+      // Direction normal in feet coordinates (x = East, y = North)
+      let nx = 1, ny = 0; // default East -> West (x increases)
+      if (dir === "NS") {
+        nx = 0; ny = -1; // North (high y) -> South (low y)
+      } else if (dir === "EW") {
+        nx = 1; ny = 0; // West (low x) -> East (high x)
+      } else if (dir === "PARALLEL") {
+        const eIdx = Number(document.getElementById("parallelEdgeSel").value) || 0;
+        const p1 = poly[eIdx];
+        const p2 = poly[(eIdx + 1) % poly.length];
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Perpendicular unit vector
+        nx = -dy / len;
+        ny = dx / len;
+      }
+
+      const projs = poly.map(p => p.x * nx + p.y * ny);
+      let minProj = Math.min(...projs);
+      let maxProj = Math.max(...projs);
+
+      let allocatedSqFt = 0;
+      let prevC = minProj;
+      const pegHtml = [];
+
+      shares.forEach((sh, idx) => {
+        const reqSqFt = Math.max(0, unitToSqFt(sh.val, u));
+        allocatedSqFt += reqSqFt;
+        const givenFormatted = `${Number(sh.val || 0).toFixed(2)} ${uLbl}`;
+
+        if (reqSqFt <= 0) {
+          pegHtml.push(`
+            <tr>
+              <td><strong>${sh.name || `हिस्सेदार ${idx + 1}`}</strong></td>
+              <td>${givenFormatted}</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+          `);
+          return;
+        }
+
+        // Binary search threshold c along normal so clipped area matches reqSqFt
+        let lo = prevC;
+        let hi = maxProj;
+        for (let iter = 0; iter < 55; iter++) {
+          const mid = (lo + hi) / 2;
+          const fullSlice = clipPolygonHalfPlane(poly, nx, ny, mid);
+          const prevSlice = clipPolygonHalfPlane(poly, nx, ny, prevC);
+          const bandArea = Math.max(0, polygonAreaSqFt(fullSlice) - polygonAreaSqFt(prevSlice));
+          if (bandArea < reqSqFt) lo = mid;
+          else hi = mid;
+        }
+        const currC = (lo + hi) / 2;
+
+        // Compute distance from start boundary (prevProj) and end boundary (maxProj)
+        const peg1Ft = Math.max(0, currC - minProj);
+        const peg2Ft = Math.max(0, maxProj - currC);
+        const peg1Link = (peg1Ft / FT_PER_LINK).toFixed(1);
+        const peg2Link = (peg2Ft / FT_PER_LINK).toFixed(1);
+
+        // Find intersection points of line (nx*x + ny*y = currC) with polygon edges
+        const ptsOnLine = [];
+        for (let i = 0; i < poly.length; i++) {
+          const p1 = poly[i];
+          const p2 = poly[(i + 1) % poly.length];
+          const v1 = p1.x * nx + p1.y * ny - currC;
+          const v2 = p2.x * nx + p2.y * ny - currC;
+          if ((v1 <= 0 && v2 >= 0) || (v1 >= 0 && v2 <= 0)) {
+            const denom = v1 - v2;
+            if (Math.abs(denom) > 1e-12) {
+              const t = v1 / denom;
+              if (t >= -1e-6 && t <= 1 + 1e-6) {
+                ptsOnLine.push({
+                  x: p1.x + Math.max(0, Math.min(1, t)) * (p2.x - p1.x),
+                  y: p1.y + Math.max(0, Math.min(1, t)) * (p2.y - p1.y)
+                });
+              }
+            }
+          }
+        }
+
+        let lineLenText = "—";
+        if (ptsOnLine.length >= 2) {
+          const segLenFt = Math.hypot(ptsOnLine[1].x - ptsOnLine[0].x, ptsOnLine[1].y - ptsOnLine[0].y);
+          const segLenLink = (segLenFt / FT_PER_LINK).toFixed(1);
+          lineLenText = `${segLenLink} कड़ी (${segLenFt.toFixed(1)} फीट)`;
+          lastPartitionLines.push({
+            p1: ptsOnLine[0],
+            p2: ptsOnLine[1],
+            label: `${sh.name || `H${idx + 1}`} (${segLenLink} क.)`,
+            peg1Label: `खूँटी-${idx * 2 + 1}: ${peg1Link} क.`,
+            peg2Label: `खूँटी-${idx * 2 + 2}: ${peg2Link} क.`
+          });
+        }
+
+        pegHtml.push(`
+          <tr>
+            <td><strong>${sh.name || `हिस्सेदार ${idx + 1}`}</strong></td>
+            <td>${givenFormatted}</td>
+            <td><strong>खूँटी-${idx * 2 + 1}:</strong> ${peg1Link} कड़ी (${peg1Ft.toFixed(1)} फीट)</td>
+            <td><strong>खूँटी-${idx * 2 + 2}:</strong> ${peg2Link} कड़ी (${peg2Ft.toFixed(1)} फीट)</td>
+            <td>${lineLenText}</td>
+          </tr>
+        `);
+
+        prevC = currC;
+      });
+
+      document.getElementById("peggingBody").innerHTML = pegHtml.join("");
+
+      const remSqFt = totalSqFt - allocatedSqFt;
+      const balBox = document.getElementById("shareBalanceBox");
+      if (Math.abs(remSqFt) < 0.05) {
+        balBox.className = "ok-box";
+        balBox.innerHTML = `✅ कुल रकबा पूरा बांटा गया है (${formatAllConversions(allocatedSqFt)})।`;
+      } else if (remSqFt > 0) {
+        balBox.className = "info-box";
+        balBox.innerHTML = `📌 आवंटित: <strong>${formatAllConversions(allocatedSqFt)}</strong> | <strong>शेष बचा रकबा:</strong> ${formatAllConversions(remSqFt)}`;
+      } else {
+        balBox.className = "warn-box";
+        balBox.innerHTML = `⚠️ चेतावनी: कुल बंटवारा कुल रकबे से <strong>${formatAllConversions(Math.abs(remSqFt))}</strong> अधिक हो गया है!`;
+      }
+    }
+
+    function recalcAll() {
+      renderAminDetails();
+      updateParallelEdgeSelect();
+      const mode = document.getElementById("bearingMode").value;
+      const distUnit = document.getElementById("distUnit").value;
+      const bowditchOn = document.getElementById("bowditchMode").value === "on";
+
+      let attractionWarnings = [];
+      const rawLegs = [];
+
+      stations.forEach((st, i) => {
+        const fb = parseBearingToDeg(st.fb, mode);
+        const bb = parseBearingToDeg(st.bb, mode);
+        const distFt = toFeet(st.dist, distUnit);
+
+        let azDeg = fb;
+        if (!isNaN(fb) && !isNaN(bb)) {
+          const oppFb = (bb + 180) % 360;
+          let diff = Math.abs(fb - oppFb);
+          if (diff > 180) diff = 360 - diff;
+          if (diff > 1.0) {
+            const n = (i + 1) % stations.length;
+            const lbl = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + n)}`;
+            attractionWarnings.push(`मेड़ ${lbl} में अंतर ${diff.toFixed(1)}°`);
+          }
+          // Average azimuth if both valid
+          const r1 = (fb * Math.PI) / 180;
+          const r2 = (oppFb * Math.PI) / 180;
+          const avg = Math.atan2((Math.sin(r1) + Math.sin(r2)) / 2, (Math.cos(r1) + Math.cos(r2)) / 2);
+          azDeg = ((avg * 180) / Math.PI + 360) % 360;
+        } else if (isNaN(fb) && !isNaN(bb)) {
+          azDeg = (bb + 180) % 360;
+        }
+
+        const rad = (azDeg * Math.PI) / 180;
+        const dEast = isNaN(azDeg) ? 0 : distFt * Math.sin(rad);
+        const dNorth = isNaN(azDeg) ? 0 : distFt * Math.cos(rad);
+        rawLegs.push({ dEast, dNorth, distFt });
+      });
+
+      const attBox = document.getElementById("attractionStatus");
+      if (attractionWarnings.length > 0) {
+        attBox.className = "warn-box";
+        attBox.innerHTML = `⚠️ स्थानीय आकर्षण (Local Attraction) की संभावना: ${attractionWarnings.join(", ")}। सुधार के लिए ऊपर "स्थानीय आकर्षण सुधारें" दबाएं।`;
+      } else {
+        attBox.className = "ok-box";
+        attBox.innerHTML = `✅ स्थानीय आकर्षण जाँच: सभी स्टेशनों पर FB और BB का अंतर 1° के भीतर है।`;
+      }
+
+      // Traverse coordinates
+      const pts = [{ x: 0, y: 0 }];
+      for (let i = 0; i < rawLegs.length; i++) {
+        pts.push({
+          x: pts[i].x + rawLegs[i].dEast,
+          y: pts[i].y + rawLegs[i].dNorth
+        });
+      }
+
+      const lastPt = pts[pts.length - 1];
+      const errE = lastPt.x - pts[0].x;
+      const errN = lastPt.y - pts[0].y;
+      const closeErrFt = Math.hypot(errE, errN);
+      const totalPerimFt = rawLegs.reduce((acc, l) => acc + l.distFt, 0) || 1;
+
+      document.getElementById("closingStatus").innerHTML =
+        `क्लोजिंग त्रुटि (Closing Error): <strong>${(closeErrFt / FT_PER_LINK).toFixed(1)} कड़ी</strong> (${closeErrFt.toFixed(2)} फीट) | पूर्व त्रुटि: ${errE.toFixed(2)} फीट, उत्तर त्रुटि: ${errN.toFixed(2)} फीट`;
+
+      const adjPts = [];
+      let cumE = 0, cumN = 0, cumDist = 0;
+      for (let i = 0; i < rawLegs.length; i++) {
+        cumDist += rawLegs[i].distFt;
+        cumE += rawLegs[i].dEast;
+        cumN += rawLegs[i].dNorth;
+        if (bowditchOn && i < rawLegs.length - 1) {
+          const factor = cumDist / totalPerimFt;
+          adjPts.push({ x: cumE - errE * factor, y: cumN - errN * factor });
+        } else if (bowditchOn && i === rawLegs.length - 1) {
+          adjPts.push({ x: 0, y: 0 });
+        } else {
+          adjPts.push({ x: cumE, y: cumN });
+        }
+      }
+      // Remove duplicate closing point if close to origin for area/clipping
+      const poly = adjPts.length > 3 && Math.hypot(adjPts[adjPts.length - 1].x - adjPts[0].x, adjPts[adjPts.length - 1].y - adjPts[0].y) < 1e-6
+        ? adjPts.slice(0, -1)
+        : adjPts;
+
+      lastAdjustedPolygon = poly;
+      const totalSqFt = polygonAreaSqFt(poly);
+      lastTotalSqFt = totalSqFt;
+
+      const totalDec = totalSqFt / SQFT_PER_DECIMAL;
+      const totalKattha = totalDec / DECIMAL_PER_KATTHA;
+      const totalSqLink = totalDec * SQLINK_PER_DECIMAL;
+      const totalAcre = totalDec / 100.0;
+      const totalSqM = totalSqFt / SQFT_PER_SQM;
+
+      document.getElementById("outDecimal").innerText = totalDec.toFixed(3);
+      document.getElementById("outKattha").innerText = totalKattha.toFixed(3);
+      document.getElementById("outSqFt").innerText = totalSqFt.toFixed(2);
+      document.getElementById("outSqLink").innerText = Math.round(totalSqLink).toLocaleString("en-IN");
+      document.getElementById("outAcreSqM").innerText = `${totalAcre.toFixed(4)} / ${totalSqM.toFixed(1)}`;
+
+      computePartition(poly, totalSqFt);
+      drawMap(poly);
+    }
+
+    function drawMap(poly) {
+      const canvas = document.getElementById("mapCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      if (!poly || poly.length < 3) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("सर्वे बियरिंग और दूरी डालने पर प्लॉट का नक्शा यहाँ बनेगा", w / 2, h / 2);
+        return;
+      }
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      poly.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      });
+
+      const pad = 65;
+      const spanX = Math.max(1, maxX - minX);
+      const spanY = Math.max(1, maxY - minY);
+      const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY);
+
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const toCan = (pt) => ({
+        x: w / 2 + (pt.x - cx) * scale,
+        y: h / 2 - (pt.y - cy) * scale
+      });
+
+      // North arrow indicator (top-right)
+      ctx.save();
+      ctx.fillStyle = "#14532d";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("उत्तर (N) ↑", w - 45, 28);
+      ctx.restore();
+
+      // Draw plot polygon
+      ctx.beginPath();
+      poly.forEach((p, idx) => {
+        const cp = toCan(p);
+        if (idx === 0) ctx.moveTo(cp.x, cp.y);
+        else ctx.lineTo(cp.x, cp.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(34, 197, 94, 0.14)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#14532d";
+      ctx.stroke();
+
+      // Draw edge labels (A, B, C... and length in links & feet)
+      ctx.font = "bold 12px sans-serif";
+      for (let i = 0; i < poly.length; i++) {
+        const p1 = poly[i];
+        const p2 = poly[(i + 1) % poly.length];
+        const c1 = toCan(p1);
+        const c2 = toCan(p2);
+        const lenFt = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const lenLink = (lenFt / FT_PER_LINK).toFixed(1);
+
+        // Corner label
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(c1.x, c1.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(String.fromCharCode(65 + i), c1.x + 7, c1.y - 7);
+
+        // Edge measurement
+        const mx = (c1.x + c2.x) / 2;
+        const my = (c1.y + c2.y) / 2;
+        ctx.fillStyle = "#14532d";
+        ctx.fillText(`${lenLink} क. (${lenFt.toFixed(0)} फीट)`, mx + 4, my - 4);
+      }
+
+      // Draw partition lines & pegging markers
+      lastPartitionLines.forEach((ln) => {
+        const c1 = toCan(ln.p1);
+        const c2 = toCan(ln.p2);
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#b91c1c";
+        ctx.beginPath();
+        ctx.moveTo(c1.x, c1.y);
+        ctx.lineTo(c2.x, c2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Peg dots
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.arc(c1.x, c1.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(c2.x, c2.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "#991b1b";
+        ctx.fillText(ln.peg1Label, c1.x + 6, c1.y + 13);
+        ctx.fillText(ln.peg2Label, c2.x + 6, c2.y + 13);
+        ctx.restore();
+      });
+
+      // Footer note on canvas (Amin details & Auto-fit scale)
+      const amin = getAminDetails();
+      const aminStr = amin.name || amin.phone ? `अमीन: ${amin.name || "—"} (${amin.phone || "—"}) | ` : "";
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${aminStr}मानक: 1 कट्ठा = 4 डिसमिल | नक्शा: ऑटो-फिट (सही अनुपात)`, 12, h - 10);
+    }
+
+    function downloadMapPNG() {
+      const canvas = document.getElementById("mapCanvas");
+      const link = document.createElement("a");
+      const khesra = document.getElementById("plotKhesra").value.trim() || "plot";
+      link.download = `survey-map-${khesra}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function saveSurveyRecord() {
+      const rec = {
+        id: Date.now(),
+        mouza: document.getElementById("plotMouza").value.trim(),
+        khata: document.getElementById("plotKhata").value.trim(),
+        khesra: document.getElementById("plotKhesra").value.trim(),
+        owner: document.getElementById("plotOwner").value.trim(),
+        date: document.getElementById("plotDate").value,
+        bearingMode: document.getElementById("bearingMode").value,
+        distUnit: document.getElementById("distUnit").value,
+        bowditchMode: document.getElementById("bowditchMode").value,
+        partUnit: document.getElementById("partUnit").value,
+        partDir: document.getElementById("partDir").value,
+        stations: JSON.parse(JSON.stringify(stations)),
+        shares: JSON.parse(JSON.stringify(shares))
+      };
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY)) || []; } catch (e) {}
+      list.unshift(rec);
+      localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(list));
+      renderSavedRecords();
+      alert("✅ सर्वे रिकॉर्ड सेव हो गया!");
+    }
+
+    function loadSurveyRecord(id) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY)) || []; } catch (e) {}
+      const rec = list.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById("plotMouza").value = rec.mouza || "";
+      document.getElementById("plotKhata").value = rec.khata || "";
+      document.getElementById("plotKhesra").value = rec.khesra || "";
+      document.getElementById("plotOwner").value = rec.owner || "";
+      document.getElementById("plotDate").value = rec.date || "";
+      document.getElementById("bearingMode").value = rec.bearingMode || "WCB";
+      document.getElementById("distUnit").value = rec.distUnit || "link";
+      document.getElementById("bowditchMode").value = rec.bowditchMode || "on";
+      document.getElementById("partUnit").value = rec.partUnit || "decimal";
+      document.getElementById("partDir").value = rec.partDir || "NS";
+      stations = rec.stations || [];
+      shares = rec.shares || [];
+      renderStationRows();
+      renderShareRows();
+      recalcAll();
+    }
+
+    function deleteSavedRecord(id) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY)) || []; } catch (e) {}
+      list = list.filter(r => r.id !== id);
+      localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(list));
+      renderSavedRecords();
+    }
+
+    function clearSavedRecords() {
+      if (!confirm("क्या आप सभी सहेजे गए सर्वे रिकॉर्ड हटाना चाहते हैं?")) return;
+      localStorage.removeItem(RECORDS_STORAGE_KEY);
+      renderSavedRecords();
+    }
+
+    function renderSavedRecords() {
+      const wrap = document.getElementById("savedRecordsList");
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY)) || []; } catch (e) {}
+      if (!list.length) {
+        wrap.innerHTML = `<p style="font-size:12px;color:var(--muted);margin-top:6px;">अभी कोई रिकॉर्ड सेव नहीं है।</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map(r => `
+        <div class="saved-item">
+          <div>
+            <strong>खाता: ${r.khata || "—"} | प्लॉट: ${r.khesra || "—"}</strong><br/>
+            <span style="color:var(--muted);">${r.mouza || "—"} • ${r.owner || "—"} (${r.date || "—"})</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline" style="padding:5px 8px;font-size:12px;" onclick="loadSurveyRecord(${r.id})">खोलें</button>
+            <button type="button" class="btn btn-danger" onclick="deleteSavedRecord(${r.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Initialize default date & sample plot
+    (function init() {
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("plotDate").value = today;
+      loadSamplePlot();
+      renderSavedRecords();
+    })();
+  </script>
+</body>
+</html>
