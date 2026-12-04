@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-title" content="भूमि सर्वे" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314532d'/%3E%3Ccircle cx='256' cy='244' r='152' fill='none' stroke='%23facc15' stroke-width='12'/%3E%3Cpolygon points='256,108 292,244 256,220 220,244' fill='%23facc15'/%3E%3Cpolygon points='256,380 220,244 256,268 292,244' fill='%23dcfce7'/%3E%3Ccircle cx='256' cy='244' r='22' fill='%23ffffff'/%3E%3Ctext x='256' y='458' font-family='sans-serif' font-size='40' font-weight='bold' fill='%23facc15' text-anchor='middle'%3E%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314532d'/%3E%3Ccircle cx='256' cy='244' r='152' fill='none' stroke='%23facc15' stroke-width='12'/%3E%3Cpolygon points='256,108 292,244 256,220 220,244' fill='%23facc15'/%3E%3Cpolygon points='256,380 220,244 256,268 292,244' fill='%23dcfce7'/%3E%3Ccircle cx='256' cy='244' r='22' fill='%23ffffff'/%3E%3Ctext x='256' y='458' font-family='sans-serif' font-size='40' font-weight='bold' fill='%23facc15' text-anchor='middle'%3E%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%3C/text%3E%3C/svg%3E" />
-  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"प्रिज्मेटिक कम्पास भूमि सर्वे एवं बंटवारा","short_name":"भूमि सर्वे","start_url":"./","scope":"./","display":"standalone","background_color":"#14532d","theme_color":"#14532d","icons":[{"src":"data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%2314532d%27/%3E%3Ccircle cx=%27256%27 cy=%27244%27 r=%27152%27 fill=%27none%27 stroke=%27%23facc15%27 stroke-width=%2712%27/%3E%3Cpolygon points=%27256,108 292,244 256,220 220,244%27 fill=%27%23facc15%27/%3E%3Cpolygon points=%27256,380 220,244 256,268 292,244%27 fill=%27%23dcfce7%27/%3E%3Ccircle cx=%27256%27 cy=%27244%27 r=%2722%27 fill=%27%23ffffff%27/%3E%3Ctext x=%27256%27 y=%27458%27 font-family=%27sans-serif%27 font-size=%2740%27 font-weight=%27bold%27 fill=%27%23facc15%27 text-anchor=%27middle%27%3E%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%3C/text%3E%3C/svg%3E","sizes":"192x192 512x512","type":"image/svg+xml","purpose":"any maskable"}]}' />
   <title>प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा (हजारीबाग मानक)</title>
   <style>
     :root {
@@ -51,6 +50,12 @@
     }
     header h1 { font-size: 20px; font-weight: 800; }
     header p { font-size: 12.5px; color: #dcfce7; margin-top: 2px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .std-badge {
       background: var(--accent);
       color: var(--primary);
@@ -58,6 +63,16 @@
       font-size: 12px;
       padding: 6px 12px;
       border-radius: 20px;
+    }
+    .btn-dl-app {
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
     .container {
       max-width: 1200px;
@@ -246,7 +261,10 @@
         <h1>🧭 प्रिज्मेटिक कम्पास भूमि सर्वे, नक्शा एवं बंटवारा</h1>
         <p id="headerAminInfo">अमीन/सर्वेयर: — | संपर्क: —</p>
       </div>
-      <div class="std-badge">हजारीबाग मानक: 1 कट्ठा = 4 डिसमिल</div>
+      <div class="header-actions">
+        <button type="button" class="btn-dl-app no-print" onclick="downloadSourceHTML()">⬇️ App Download</button>
+        <div class="std-badge">हजारीबाग मानक: 1 कट्ठा = 4 डिसमिल</div>
+      </div>
     </div>
   </header>
 
@@ -457,9 +475,10 @@
       </div>
 
       <div class="card no-print">
-        <h2><span>💾 सहेजे गए सर्वे रिकॉर्ड</span></h2>
+        <h2><span>💾 सहेजे गए सर्वे रिकॉर्ड व फ़ाइल डाउनलोड</span></h2>
         <div class="btn-row">
           <button type="button" class="btn btn-primary" onclick="saveSurveyRecord()">💾 वर्तमान सर्वे सेव करें</button>
+          <button type="button" class="btn btn-accent" onclick="downloadSourceHTML()">⬇️ index.html फ़ाइल डाउनलोड करें</button>
           <button type="button" class="btn btn-outline" onclick="clearSavedRecords()">🗑️ सभी रिकॉर्ड हटाएं</button>
         </div>
         <div id="savedRecordsList"></div>
@@ -483,6 +502,19 @@
     let shares = [];
     let lastPartitionLines = [];
     let lastTotalSqFt = 0;
+
+    function downloadSourceHTML() {
+      const htmlStr = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
     function getAminDetails() {
       try {
