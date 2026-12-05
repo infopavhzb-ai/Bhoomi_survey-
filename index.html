@@ -234,6 +234,26 @@
     .worksheet-pane.active {
       display: block;
     }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .chip-btn {
+      background: #ecfdf5;
+      color: var(--primary);
+      border: 1px solid #86efac;
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:hover {
+      background: #dcfce7;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     @media (max-width: 560px) {
@@ -556,43 +576,40 @@
           <div id="closingStatus" class="info-box">क्लोजिंग त्रुटि: गणना के लिए तैयार।</div>
         </div>
 
-        <!-- WORKSHEET 2: INTERSECTION (प्रतिक्षेदन विधि) -->
+        <!-- WORKSHEET 2: INTERSECTION (प्रतिक्षेदन विधि — 4 कॉलम: रेखा, दूरी, F.B., B.B. — पूर्णतः कस्टमाइज नाम) -->
         <div class="worksheet-pane" id="ws_intersection">
           <div class="info-box" style="margin-top:0;margin-bottom:8px;">
-            <strong>प्रतिक्षेदन विधि (Intersection Method) वर्कशीट:</strong> आधार स्टेशन A और स्टेशन B की दूरी तथा वहाँ से प्रत्येक प्लॉट कोने/बिंदु की बियरिंग (Bearing) डालें। दोनों रेखाओं के प्रतिच्छेदन (Intersection) से नक्शा व रकबा बनेगा।
+            <strong>प्रतिक्षेदन विधि (पूर्ण कस्टमाइज वर्कशीट):</strong> पहली पंक्ति में अपनी आधार रेखा (जैसे <strong>MN</strong> या <strong>AB</strong>) की दूरी, <strong>F.B.</strong> व <strong>B.B.</strong> लिखें। नीचे की पंक्तियों में <strong>रेखा</strong> कॉलम में आप अपनी मर्जी से कुछ भी नाम लिख सकते हैं — जैसे <strong>पेड़, घर, पिलर, मंदिर, कुआँ, मेड़ कोना</strong> आदि। वही नाम नक्शे पर भी दिखेगा।
           </div>
-          <div class="grid-3">
-            <div class="field">
-              <label>स्टेशन A</label>
-              <input type="text" id="intStAName" value="स्टेशन A" oninput="recalcAll()" />
-            </div>
-            <div class="field">
-              <label>स्टेशन B</label>
-              <input type="text" id="intStBName" value="स्टेशन B" oninput="recalcAll()" />
-            </div>
-            <div class="field">
-              <label>आधार दूरी (A से B की दूरी)</label>
-              <input type="number" step="any" id="intBaseDist" value="200" oninput="recalcAll()" />
-            </div>
+
+          <div class="quick-chips no-print">
+            <span style="font-size:11.5px;font-weight:700;color:#374151;">तुरंत बिंदु जोड़ें:</span>
+            <button type="button" class="chip-btn" onclick="addIntersectionPoint('पेड़', '', '120', '240')">🌳 + पेड़</button>
+            <button type="button" class="chip-btn" onclick="addIntersectionPoint('घर', '', '100', '220')">🏠 + घर</button>
+            <button type="button" class="chip-btn" onclick="addIntersectionPoint('पिलर', '', '80', '200')">🗿 + पिलर</button>
+            <button type="button" class="chip-btn" onclick="addIntersectionPoint('कुआँ', '', '140', '260')">⭕ + कुआँ</button>
+            <button type="button" class="chip-btn" onclick="addIntersectionPoint('मेड़ कोना', '', '60', '190')">📍 + मेड़ कोना</button>
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label>आधार रेखा AB की बियरिंग (A → B)</label>
-              <input type="text" id="intBaseBearing" value="90" oninput="recalcAll()" />
-            </div>
-            <div class="field">
-              <label>स्टेशन A के निर्देशांक (E, N)</label>
-              <input type="text" id="intStACoord" value="0, 0" oninput="recalcAll()" />
-            </div>
-          </div>
+
+          <datalist id="landmarkSuggestions">
+            <option value="पेड़"></option>
+            <option value="घर"></option>
+            <option value="पिलर"></option>
+            <option value="कुआँ"></option>
+            <option value="मंदिर"></option>
+            <option value="मेड़ कोना"></option>
+            <option value="बिजली खंभा"></option>
+            <option value="तालाब किनारा"></option>
+          </datalist>
 
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
-                  <th>बिंदु / कोना</th>
-                  <th>स्टेशन A से बियरिंग</th>
-                  <th>स्टेशन B से बियरिंग</th>
+                  <th>रेखा / चिह्न (कस्टमाइज)</th>
+                  <th>दूरी</th>
+                  <th>F.B.</th>
+                  <th>B.B.</th>
                   <th>हटाएं</th>
                 </tr>
               </thead>
@@ -601,16 +618,16 @@
           </div>
 
           <div class="btn-row no-print">
-            <button type="button" class="btn btn-primary" onclick="addIntersectionPoint()">➕ नया प्रतिच्छेदन बिंदु जोड़ें</button>
-            <button type="button" class="btn btn-outline" onclick="loadSampleIntersection()">🔄 प्रतिक्षेदन नमूना लोड करें</button>
+            <button type="button" class="btn btn-primary" onclick="addIntersectionPoint()">➕ नई कस्टम रेखा / बिंदु जोड़ें</button>
+            <button type="button" class="btn btn-outline" onclick="loadSampleIntersection()">🔄 कस्टम नमूना (पेड़, घर, पिलर) लोड करें</button>
           </div>
-          <div id="intersectionStatus" class="ok-box">प्रतिक्षेदन वर्कशीट सक्रिय: दो स्टेशनों की बियरिंग से बिंदु निकाले जा रहे हैं।</div>
+          <div id="intersectionStatus" class="ok-box">प्रतिक्षेदन वर्कशीट सक्रिय (रेखा | दूरी | F.B. | B.B.)।</div>
         </div>
 
         <!-- WORKSHEET 3: RADIATION (विकिरण विधि) -->
         <div class="worksheet-pane" id="ws_radiation">
           <div class="info-box" style="margin-top:0;margin-bottom:8px;">
-            <strong>विकिरण विधि (Radiation Method) वर्कशीट:</strong> एक केंद्रीय स्टेशन (O) से प्रत्येक प्लॉट कोने की बियरिंग और दूरी मापकर डालें।
+            <strong>विकिरण विधि (Radiation Method) वर्कशीट:</strong> एक केंद्रीय स्टेशन (O) से प्रत्येक प्लॉट कोने या चिह्न (पेड़, घर, पिलर, कोना) की बियरिंग और दूरी मापकर डालें।
           </div>
           <div class="grid-2">
             <div class="field">
@@ -627,7 +644,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>कोना / स्टेशन</th>
+                  <th>कोना / चिह्न (कस्टमाइज)</th>
                   <th>बियरिंग (O → बिंदु)</th>
                   <th>दूरी</th>
                   <th>हटाएं</th>
@@ -769,6 +786,8 @@
     let lastPartitionLines = [];
     let lastTotalSqFt = 0;
     let activeEdgeCount = 4;
+    let activeVertexLabels = [];
+    let activeBaseLineInfo = null;
     let deferredInstallPrompt = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -794,6 +813,14 @@
     function showStatus(msg) {
       const el = document.getElementById("appStatusMsg");
       if (el) el.innerText = msg;
+    }
+
+    function escAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function getAminDetails() {
@@ -863,7 +890,7 @@
 
       const badge = document.getElementById("activeMethodBadge");
       if (badge) {
-        if (method === "intersection") badge.innerText = "विधि: प्रतिक्षेदन (Intersection)";
+        if (method === "intersection") badge.innerText = "विधि: प्रतिक्षेदन (कस्टमाइज बिंदु)";
         else if (method === "radiation") badge.innerText = "विधि: विकिरण (Radiation)";
         else badge.innerText = "विधि: ट्रैवर्स (FB/BB)";
       }
@@ -956,9 +983,9 @@
         return `
           <tr>
             <td><strong>${label}</strong></td>
-            <td><input type="text" value="${st.fb}" placeholder="${phFb}" oninput="stations[${i}].fb=this.value;recalcAll();" /></td>
-            <td><input type="text" value="${st.bb}" placeholder="${phBb}" oninput="stations[${i}].bb=this.value;recalcAll();" /></td>
-            <td><input type="number" step="any" value="${st.dist}" oninput="stations[${i}].dist=this.value;recalcAll();" /></td>
+            <td><input type="text" value="${escAttr(st.fb)}" placeholder="${phFb}" oninput="stations[${i}].fb=this.value;recalcAll();" /></td>
+            <td><input type="text" value="${escAttr(st.bb)}" placeholder="${phBb}" oninput="stations[${i}].bb=this.value;recalcAll();" /></td>
+            <td><input type="number" step="any" value="${escAttr(st.dist)}" oninput="stations[${i}].dist=this.value;recalcAll();" /></td>
             <td><button type="button" class="btn btn-danger" onclick="deleteStation(${i})">✕</button></td>
           </tr>
         `;
@@ -1015,15 +1042,25 @@
       recalcAll();
     }
 
-    function addIntersectionPoint(brA = "30", brB = "315") {
-      intersectionPts.push({ brA: String(brA), brB: String(brB) });
+    function addIntersectionPoint(line = "", dist = "", fb = "120", bb = "240") {
+      const idx = intersectionPts.length;
+      intersectionPts.push({
+        line: line || `बिंदु-${idx}`,
+        dist: String(dist),
+        fb: String(fb),
+        bb: String(bb)
+      });
       renderIntersectionRows();
       recalcAll();
     }
 
     function deleteIntersectionPoint(idx) {
-      if (intersectionPts.length <= 3) {
-        showStatus("⚠️ प्रतिक्षेदन विधि के लिए कम से कम 3 बिंदु आवश्यक हैं।");
+      if (idx === 0) {
+        showStatus("⚠️ पहली आधार रेखा (जैसे MN) आवश्यक है।");
+        return;
+      }
+      if (intersectionPts.length <= 4) {
+        showStatus("⚠️ प्रतिक्षेदन विधि के लिए आधार रेखा के साथ कम से कम 3 बिंदु आवश्यक हैं।");
         return;
       }
       intersectionPts.splice(idx, 1);
@@ -1036,27 +1073,39 @@
       if (!tbody) return;
       const mode = document.getElementById("bearingMode").value;
       const ph = mode === "WCB" ? "0–360°" : "N 30 E";
-      tbody.innerHTML = intersectionPts.map((pt, i) => `
-        <tr>
-          <td><strong>P${i + 1}</strong></td>
-          <td><input type="text" value="${pt.brA}" placeholder="${ph}" oninput="intersectionPts[${i}].brA=this.value;recalcAll();" /></td>
-          <td><input type="text" value="${pt.brB}" placeholder="${ph}" oninput="intersectionPts[${i}].brB=this.value;recalcAll();" /></td>
-          <td><button type="button" class="btn btn-danger" onclick="deleteIntersectionPoint(${i})">✕</button></td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = intersectionPts.map((pt, i) => {
+        const isBase = i === 0;
+        const distCell = isBase
+          ? `<input type="number" step="any" value="${escAttr(pt.dist)}" placeholder="दूरी" oninput="intersectionPts[${i}].dist=this.value;recalcAll();" />`
+          : `<input type="number" step="any" value="${escAttr(pt.dist)}" placeholder="—" oninput="intersectionPts[${i}].dist=this.value;recalcAll();" />`;
+        return `
+          <tr>
+            <td>
+              <input type="text" list="landmarkSuggestions" value="${escAttr(pt.line)}"
+                placeholder="${isBase ? "आधार रेखा (जैसे MN)" : "पेड़ / घर / पिलर / T1"}"
+                style="font-weight:700;"
+                oninput="intersectionPts[${i}].line=this.value;recalcAll();" />
+            </td>
+            <td>${distCell}</td>
+            <td><input type="text" value="${escAttr(pt.fb)}" placeholder="${ph}" oninput="intersectionPts[${i}].fb=this.value;recalcAll();" /></td>
+            <td><input type="text" value="${escAttr(pt.bb)}" placeholder="${ph}" oninput="intersectionPts[${i}].bb=this.value;recalcAll();" /></td>
+            <td>${isBase ? `<span style="font-size:11px;color:var(--muted);font-weight:700;">आधार</span>` : `<button type="button" class="btn btn-danger" onclick="deleteIntersectionPoint(${i})">✕</button>`}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function loadSampleIntersection() {
-      document.getElementById("intStAName").value = "स्टेशन A";
-      document.getElementById("intStBName").value = "स्टेशन B";
-      document.getElementById("intBaseDist").value = "200";
-      document.getElementById("intBaseBearing").value = "90";
-      document.getElementById("intStACoord").value = "0, 0";
+      document.getElementById("bearingMode").value = "WCB";
+      document.getElementById("distUnit").value = "m";
       intersectionPts = [
-        { brA: "0", brB: "323.13" },
-        { brA: "36.87", brB: "0" },
-        { brA: "53.13", brB: "18.43" },
-        { brA: "90", brB: "45" }
+        { line: "MN (आधार)", dist: "30", fb: "130", bb: "310" },
+        { line: "पेड़ (T1)", dist: "", fb: "230", bb: "265" },
+        { line: "पेड़ (T2)", dist: "", fb: "160", bb: "200" },
+        { line: "पेड़ (T3)", dist: "", fb: "100", bb: "85" },
+        { line: "पिलर (P)", dist: "", fb: "80", bb: "30" },
+        { line: "घर (B)", dist: "", fb: "42", bb: "0" },
+        { line: "पेड़ (S)", dist: "", fb: "290", bb: "330" }
       ];
       renderIntersectionRows();
       recalcAll();
@@ -1065,52 +1114,86 @@
     function computeIntersectionPoly() {
       const mode = document.getElementById("bearingMode").value;
       const distUnit = document.getElementById("distUnit").value;
-      const stA = parseCoordPair(document.getElementById("intStACoord").value);
-      const baseDistFt = toFeet(document.getElementById("intBaseDist").value, distUnit);
-      const baseAz = parseBearingToDeg(document.getElementById("intBaseBearing").value, mode);
-      const bRad = ((isNaN(baseAz) ? 90 : baseAz) * Math.PI) / 180;
-      const stB = {
-        x: stA.x + baseDistFt * Math.sin(bRad),
-        y: stA.y + baseDistFt * Math.cos(bRad)
+      activeBaseLineInfo = null;
+      if (!intersectionPts || intersectionPts.length === 0) return [];
+
+      const baseRow = intersectionPts[0];
+      const baseDistFt = Math.max(1, toFeet(baseRow.dist || 30, distUnit));
+      let baseAz = parseBearingToDeg(baseRow.fb, mode);
+      const baseBb = parseBearingToDeg(baseRow.bb, mode);
+      if (isNaN(baseAz) && !isNaN(baseBb)) {
+        baseAz = (baseBb + 180) % 360;
+      }
+      if (isNaN(baseAz)) baseAz = 0;
+
+      const mPt = { x: 0, y: 0 };
+      const bRad = (baseAz * Math.PI) / 180;
+      const nPt = {
+        x: mPt.x + baseDistFt * Math.sin(bRad),
+        y: mPt.y + baseDistFt * Math.cos(bRad)
+      };
+
+      const baseLbl = (baseRow.line || "MN").trim();
+      activeBaseLineInfo = {
+        p1: mPt,
+        p2: nPt,
+        label: baseLbl,
+        distText: `${baseRow.dist || 0}`
       };
 
       const poly = [];
+      const labels = [];
       let validCount = 0;
 
-      intersectionPts.forEach((item) => {
-        const azA = parseBearingToDeg(item.brA, mode);
-        const azB = parseBearingToDeg(item.brB, mode);
-        if (isNaN(azA) || isNaN(azB)) return;
-        const rA = (azA * Math.PI) / 180;
-        const rB = (azB * Math.PI) / 180;
-        const dxA = Math.sin(rA), dyA = Math.cos(rA);
-        const dxB = Math.sin(rB), dyB = Math.cos(rB);
-        const det = dxA * (-dyB) - dyA * (-dxB);
-        if (Math.abs(det) < 1e-7) return;
-        const rhsX = stB.x - stA.x;
-        const rhsY = stB.y - stA.y;
-        const tA = (rhsX * (-dyB) - rhsY * (-dxB)) / det;
-        if (tA > 0 && tA < 50000) {
+      for (let i = 1; i < intersectionPts.length; i++) {
+        const row = intersectionPts[i];
+        let azM = parseBearingToDeg(row.fb, mode);
+        let azN = parseBearingToDeg(row.bb, mode);
+
+        if (isNaN(azM) && isNaN(azN)) continue;
+        if (isNaN(azM) && !isNaN(azN)) {
+          azM = (azN + 180) % 360;
+        } else if (!isNaN(azM) && isNaN(azN)) {
+          azN = (azM + 180) % 360;
+        }
+
+        const rM = (azM * Math.PI) / 180;
+        const rN = (azN * Math.PI) / 180;
+        const dxM = Math.sin(rM), dyM = Math.cos(rM);
+        const dxN = Math.sin(rN), dyN = Math.cos(rN);
+
+        const det = dxM * (-dyN) - dyM * (-dxN);
+        if (Math.abs(det) < 1e-7) continue;
+
+        const rhsX = nPt.x - mPt.x;
+        const rhsY = nPt.y - mPt.y;
+        const tM = (rhsX * (-dyN) - rhsY * (-dxN)) / det;
+
+        if (isFinite(tM) && Math.abs(tM) > 1e-4 && Math.abs(tM) < 50000) {
           poly.push({
-            x: stA.x + tA * dxA,
-            y: stA.y + tA * dyA
+            x: mPt.x + tM * dxM,
+            y: mPt.y + tM * dyM
           });
+          labels.push((row.line || `P${i}`).trim());
           validCount++;
         }
-      });
+      }
+
+      activeVertexLabels = labels;
 
       const statusEl = document.getElementById("intersectionStatus");
       if (statusEl) {
         statusEl.className = validCount >= 3 ? "ok-box" : "warn-box";
         statusEl.innerText = validCount >= 3
-          ? `प्रतिक्षेदन विधि सक्रिय: ${validCount} बिंदुओं के प्रतिच्छेदन से प्लॉट तैयार है।`
-          : `प्रतिक्षेदन चेतावनी: कम से कम 3 वैध प्रतिच्छेदन बिंदु डालें (अभी ${validCount} वैध)।`;
+          ? `प्रतिक्षेदन विधि सक्रिय: आधार रेखा "${baseLbl}" से ${validCount} बिंदुओं (${labels.join(", ")}) द्वारा नक्शा व रकबा तैयार है।`
+          : `प्रतिक्षेदन चेतावनी: आधार रेखा "${baseLbl}" के साथ कम से कम 3 वैध F.B./B.B. बिंदु डालें (अभी ${validCount} वैध)।`;
       }
       return poly;
     }
 
-    function addRadiationRay(br = "45", dist = "120") {
-      radiationRays.push({ br: String(br), dist: String(dist) });
+    function addRadiationRay(label = "", br = "45", dist = "120") {
+      const idx = radiationRays.length + 1;
+      radiationRays.push({ label: label || `बिंदु-${idx}`, br: String(br), dist: String(dist) });
       renderRadiationRows();
       recalcAll();
     }
@@ -1132,9 +1215,14 @@
       const ph = mode === "WCB" ? "0–360°" : "N 45 E";
       tbody.innerHTML = radiationRays.map((ray, i) => `
         <tr>
-          <td><strong>R${i + 1}</strong></td>
-          <td><input type="text" value="${ray.br}" placeholder="${ph}" oninput="radiationRays[${i}].br=this.value;recalcAll();" /></td>
-          <td><input type="number" step="any" value="${ray.dist}" oninput="radiationRays[${i}].dist=this.value;recalcAll();" /></td>
+          <td>
+            <input type="text" list="landmarkSuggestions" value="${escAttr(ray.label || `R${i + 1}`)}"
+              placeholder="पेड़ / घर / पिलर / कोना"
+              style="font-weight:700;"
+              oninput="radiationRays[${i}].label=this.value;recalcAll();" />
+          </td>
+          <td><input type="text" value="${escAttr(ray.br)}" placeholder="${ph}" oninput="radiationRays[${i}].br=this.value;recalcAll();" /></td>
+          <td><input type="number" step="any" value="${escAttr(ray.dist)}" oninput="radiationRays[${i}].dist=this.value;recalcAll();" /></td>
           <td><button type="button" class="btn btn-danger" onclick="deleteRadiationRay(${i})">✕</button></td>
         </tr>
       `).join("");
@@ -1144,10 +1232,10 @@
       document.getElementById("radCenterName").value = "केंद्र स्टेशन (O)";
       document.getElementById("radCenterCoord").value = "0, 0";
       radiationRays = [
-        { br: "0", dist: "120" },
-        { br: "90", dist: "150" },
-        { br: "180", dist: "120" },
-        { br: "270", dist: "150" }
+        { label: "पिलर-1", br: "0", dist: "120" },
+        { label: "पेड़", br: "90", dist: "150" },
+        { label: "घर कोना", br: "180", dist: "120" },
+        { label: "पिलर-2", br: "270", dist: "150" }
       ];
       renderRadiationRows();
       recalcAll();
@@ -1158,7 +1246,8 @@
       const distUnit = document.getElementById("distUnit").value;
       const cPt = parseCoordPair(document.getElementById("radCenterCoord").value);
       const poly = [];
-      radiationRays.forEach((ray) => {
+      const labels = [];
+      radiationRays.forEach((ray, i) => {
         const az = parseBearingToDeg(ray.br, mode);
         const distFt = toFeet(ray.dist, distUnit);
         if (!isNaN(az) && distFt > 0) {
@@ -1167,13 +1256,15 @@
             x: cPt.x + distFt * Math.sin(rad),
             y: cPt.y + distFt * Math.cos(rad)
           });
+          labels.push((ray.label || `R${i + 1}`).trim());
         }
       });
+      activeVertexLabels = labels;
       const statusEl = document.getElementById("radiationStatus");
       if (statusEl) {
         statusEl.className = poly.length >= 3 ? "ok-box" : "warn-box";
         statusEl.innerText = poly.length >= 3
-          ? `विकिरण विधि सक्रिय: केंद्रीय स्टेशन से ${poly.length} विकिरण बिंदुओं द्वारा प्लॉट तैयार है।`
+          ? `विकिरण विधि सक्रिय: केंद्रीय स्टेशन से ${poly.length} बिंदुओं (${labels.join(", ")}) द्वारा प्लॉट तैयार है।`
           : `विकिरण चेतावनी: कम से कम 3 वैध बियरिंग व दूरी डालें।`;
       }
       return poly;
@@ -1258,8 +1349,8 @@
         const sqft = unitToSqFt(sh.val, u);
         return `
           <tr>
-            <td><input type="text" value="${sh.name}" oninput="shares[${i}].name=this.value;recalcAll();" /></td>
-            <td><input type="number" step="any" min="0" value="${sh.val}" oninput="shares[${i}].val=this.value;recalcAll();" /></td>
+            <td><input type="text" value="${escAttr(sh.name)}" oninput="shares[${i}].name=this.value;recalcAll();" /></td>
+            <td><input type="number" step="any" min="0" value="${escAttr(sh.val)}" oninput="shares[${i}].val=this.value;recalcAll();" /></td>
             <td style="text-align:left;font-size:11.5px;">${formatAllConversions(sqft)}</td>
             <td><button type="button" class="btn btn-danger" onclick="deleteShareRow(${i})">✕</button></td>
           </tr>
@@ -1288,8 +1379,9 @@
       let opts = "";
       for (let i = 0; i < count; i++) {
         const n = (i + 1) % count;
-        const lbl = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + n)}`;
-        opts += `<option value="${i}">मेड़ ${lbl} के समानांतर</option>`;
+        const l1 = activeVertexLabels[i] || String.fromCharCode(65 + i);
+        const l2 = activeVertexLabels[n] || String.fromCharCode(65 + n);
+        opts += `<option value="${i}">मेड़ ${l1}–${l2} के समानांतर</option>`;
       }
       sel.innerHTML = opts;
       if (prev && Number(prev) < count) sel.value = prev;
@@ -1464,6 +1556,7 @@
       const bowditchOn = document.getElementById("bowditchMode").value === "on";
 
       let poly = [];
+      activeBaseLineInfo = null;
 
       if (method === "intersection") {
         poly = computeIntersectionPoly();
@@ -1546,6 +1639,7 @@
         poly = adjPts.length > 3 && Math.hypot(adjPts[adjPts.length - 1].x - adjPts[0].x, adjPts[adjPts.length - 1].y - adjPts[0].y) < 1e-6
           ? adjPts.slice(0, -1)
           : adjPts;
+        activeVertexLabels = poly.map((_, idx) => String.fromCharCode(65 + idx));
       }
 
       activeEdgeCount = Math.max(3, poly.length || stations.length);
@@ -1588,15 +1682,20 @@
         return;
       }
 
+      const allPts = [...poly];
+      if (activeBaseLineInfo) {
+        allPts.push(activeBaseLineInfo.p1, activeBaseLineInfo.p2);
+      }
+
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      poly.forEach(p => {
+      allPts.forEach(p => {
         if (p.x < minX) minX = p.x;
         if (p.x > maxX) maxX = p.x;
         if (p.y < minY) minY = p.y;
         if (p.y > maxY) maxY = p.y;
       });
 
-      const pad = 65;
+      const pad = 70;
       const spanX = Math.max(1, maxX - minX);
       const spanY = Math.max(1, maxY - minY);
       const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY);
@@ -1614,6 +1713,41 @@
       ctx.textAlign = "center";
       ctx.fillText("उत्तर (N) ↑", w - 45, 28);
       ctx.restore();
+
+      if (activeBaseLineInfo) {
+        const b1 = toCan(activeBaseLineInfo.p1);
+        const b2 = toCan(activeBaseLineInfo.p2);
+        ctx.save();
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(b1.x, b1.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.arc(b1.x, b1.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(b2.x, b2.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "bold 11.5px sans-serif";
+        ctx.fillText(activeBaseLineInfo.label, (b1.x + b2.x) / 2, (b1.y + b2.y) / 2 - 6);
+
+        ctx.strokeStyle = "rgba(107, 114, 128, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        poly.forEach((vp) => {
+          const cv = toCan(vp);
+          ctx.beginPath();
+          ctx.moveTo(b1.x, b1.y);
+          ctx.lineTo(cv.x, cv.y);
+          ctx.moveTo(b2.x, b2.y);
+          ctx.lineTo(cv.x, cv.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
 
       ctx.beginPath();
       poly.forEach((p, idx) => {
@@ -1636,12 +1770,13 @@
         const c2 = toCan(p2);
         const lenFt = Math.hypot(p2.x - p1.x, p2.y - p1.y);
         const lenLink = (lenFt / FT_PER_LINK).toFixed(1);
+        const vLabel = activeVertexLabels[i] || String.fromCharCode(65 + i);
 
         ctx.fillStyle = "#111827";
         ctx.beginPath();
-        ctx.arc(c1.x, c1.y, 4, 0, Math.PI * 2);
+        ctx.arc(c1.x, c1.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillText(String.fromCharCode(65 + i), c1.x + 7, c1.y - 7);
+        ctx.fillText(vLabel, c1.x + 7, c1.y - 7);
 
         const mx = (c1.x + c2.x) / 2;
         const my = (c1.y + c2.y) / 2;
