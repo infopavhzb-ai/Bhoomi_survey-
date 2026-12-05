@@ -203,6 +203,37 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+    .method-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) {
+      .method-tabs { grid-template-columns: 1fr; }
+    }
+    .method-btn {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .method-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .worksheet-pane {
+      display: none;
+    }
+    .worksheet-pane.active {
+      display: block;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     @media (max-width: 560px) {
@@ -450,9 +481,24 @@
 
       <div class="card">
         <h2>
-          <span>📐 कम्पास सर्वे स्टेशन (FB / BB व दूरी)</span>
-          <span style="font-size:12px;color:var(--muted);">स्केल: ऑटो-फिट (सही अनुपात)</span>
+          <span>📐 सर्वे विधि चुनें व वर्कशीट भरें</span>
+          <span style="font-size:12px;color:var(--muted);" id="activeMethodBadge">विधि: ट्रैवर्स (FB/BB)</span>
         </h2>
+
+        <div class="field">
+          <label>सर्वे विधि (Survey Method)</label>
+          <select id="surveyMethod" onchange="onSurveyMethodChange()">
+            <option value="traverse" selected>1. ट्रैवर्स विधि (Traverse — FB / BB व दूरी)</option>
+            <option value="intersection">2. प्रतिक्षेदन विधि (Intersection — दो स्टेशनों से बियरिंग)</option>
+            <option value="radiation">3. विकिरण विधि (Radiation — एक केंद्र से दिशा व दूरी)</option>
+          </select>
+        </div>
+
+        <div class="method-tabs no-print">
+          <button type="button" class="method-btn active" id="tabBtn_traverse" onclick="setSurveyMethod('traverse')">🧭 ट्रैवर्स वर्कशीट</button>
+          <button type="button" class="method-btn" id="tabBtn_intersection" onclick="setSurveyMethod('intersection')">✖️ प्रतिक्षेदन वर्कशीट</button>
+          <button type="button" class="method-btn" id="tabBtn_radiation" onclick="setSurveyMethod('radiation')">☀️ विकिरण वर्कशीट</button>
+        </div>
 
         <div class="grid-3">
           <div class="field">
@@ -471,7 +517,7 @@
               <option value="yard">गज़ (Yard)</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field" id="bowditchFieldWrap">
             <label>क्लोजिंग त्रुटि सुधार</label>
             <select id="bowditchMode" onchange="recalcAll()">
               <option value="on" selected>चालू (Bowditch Rule)</option>
@@ -480,29 +526,123 @@
           </div>
         </div>
 
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>मेड़</th>
-                <th>फॉरवर्ड बियरिंग (FB)</th>
-                <th>बैकवर्ड बियरिंग (BB)</th>
-                <th>दूरी</th>
-                <th>हटाएं</th>
-              </tr>
-            </thead>
-            <tbody id="stationBody"></tbody>
-          </table>
+        <!-- WORKSHEET 1: TRAVERSE -->
+        <div class="worksheet-pane active" id="ws_traverse">
+          <div class="info-box" style="margin-top:0;margin-bottom:8px;">
+            <strong>ट्रैवर्स वर्कशीट:</strong> प्रत्येक स्टेशन (मेड़) की फॉरवर्ड बियरिंग (FB), बैकवर्ड बियरिंग (BB) और दूरी दर्ज करें।
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>मेड़</th>
+                  <th>फॉरवर्ड बियरिंग (FB)</th>
+                  <th>बैकवर्ड बियरिंग (BB)</th>
+                  <th>दूरी</th>
+                  <th>हटाएं</th>
+                </tr>
+              </thead>
+              <tbody id="stationBody"></tbody>
+            </table>
+          </div>
+
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary" onclick="addStation()">➕ नया स्टेशन जोड़ें</button>
+            <button type="button" class="btn btn-accent" onclick="fixLocalAttraction()">🧲 स्थानीय आकर्षण सुधारें (औसत FB/BB)</button>
+            <button type="button" class="btn btn-outline" onclick="loadSamplePlot()">🔄 नमूना प्लॉट लोड करें</button>
+          </div>
+
+          <div id="attractionStatus" class="ok-box">स्थानीय आकर्षण जाँच: सभी स्टेशनों पर FB और BB का अंतर 1° के भीतर है।</div>
+          <div id="closingStatus" class="info-box">क्लोजिंग त्रुटि: गणना के लिए तैयार।</div>
         </div>
 
-        <div class="btn-row no-print">
-          <button type="button" class="btn btn-primary" onclick="addStation()">➕ नया स्टेशन जोड़ें</button>
-          <button type="button" class="btn btn-accent" onclick="fixLocalAttraction()">🧲 स्थानीय आकर्षण सुधारें (औसत FB/BB)</button>
-          <button type="button" class="btn btn-outline" onclick="loadSamplePlot()">🔄 नमूना प्लॉट लोड करें</button>
+        <!-- WORKSHEET 2: INTERSECTION (प्रतिक्षेदन विधि) -->
+        <div class="worksheet-pane" id="ws_intersection">
+          <div class="info-box" style="margin-top:0;margin-bottom:8px;">
+            <strong>प्रतिक्षेदन विधि (Intersection Method) वर्कशीट:</strong> आधार स्टेशन A और स्टेशन B की दूरी तथा वहाँ से प्रत्येक प्लॉट कोने/बिंदु की बियरिंग (Bearing) डालें। दोनों रेखाओं के प्रतिच्छेदन (Intersection) से नक्शा व रकबा बनेगा।
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>स्टेशन A</label>
+              <input type="text" id="intStAName" value="स्टेशन A" oninput="recalcAll()" />
+            </div>
+            <div class="field">
+              <label>स्टेशन B</label>
+              <input type="text" id="intStBName" value="स्टेशन B" oninput="recalcAll()" />
+            </div>
+            <div class="field">
+              <label>आधार दूरी (A से B की दूरी)</label>
+              <input type="number" step="any" id="intBaseDist" value="200" oninput="recalcAll()" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>आधार रेखा AB की बियरिंग (A → B)</label>
+              <input type="text" id="intBaseBearing" value="90" oninput="recalcAll()" />
+            </div>
+            <div class="field">
+              <label>स्टेशन A के निर्देशांक (E, N)</label>
+              <input type="text" id="intStACoord" value="0, 0" oninput="recalcAll()" />
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>बिंदु / कोना</th>
+                  <th>स्टेशन A से बियरिंग</th>
+                  <th>स्टेशन B से बियरिंग</th>
+                  <th>हटाएं</th>
+                </tr>
+              </thead>
+              <tbody id="intersectionBody"></tbody>
+            </table>
+          </div>
+
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary" onclick="addIntersectionPoint()">➕ नया प्रतिच्छेदन बिंदु जोड़ें</button>
+            <button type="button" class="btn btn-outline" onclick="loadSampleIntersection()">🔄 प्रतिक्षेदन नमूना लोड करें</button>
+          </div>
+          <div id="intersectionStatus" class="ok-box">प्रतिक्षेदन वर्कशीट सक्रिय: दो स्टेशनों की बियरिंग से बिंदु निकाले जा रहे हैं।</div>
         </div>
 
-        <div id="attractionStatus" class="ok-box">स्थानीय आकर्षण जाँच: सभी स्टेशनों पर FB और BB का अंतर 1° के भीतर है।</div>
-        <div id="closingStatus" class="info-box">क्लोजिंग त्रुटि: गणना के लिए तैयार।</div>
+        <!-- WORKSHEET 3: RADIATION (विकिरण विधि) -->
+        <div class="worksheet-pane" id="ws_radiation">
+          <div class="info-box" style="margin-top:0;margin-bottom:8px;">
+            <strong>विकिरण विधि (Radiation Method) वर्कशीट:</strong> एक केंद्रीय स्टेशन (O) से प्रत्येक प्लॉट कोने की बियरिंग और दूरी मापकर डालें।
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>केंद्रीय स्टेशन का नाम</label>
+              <input type="text" id="radCenterName" value="केंद्र स्टेशन (O)" oninput="recalcAll()" />
+            </div>
+            <div class="field">
+              <label>केंद्र निर्देशांक (E, N)</label>
+              <input type="text" id="radCenterCoord" value="0, 0" oninput="recalcAll()" />
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>कोना / स्टेशन</th>
+                  <th>बियरिंग (O → बिंदु)</th>
+                  <th>दूरी</th>
+                  <th>हटाएं</th>
+                </tr>
+              </thead>
+              <tbody id="radiationBody"></tbody>
+            </table>
+          </div>
+
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary" onclick="addRadiationRay()">➕ नया विकिरण बिंदु जोड़ें</button>
+            <button type="button" class="btn btn-outline" onclick="loadSampleRadiation()">🔄 विकिरण नमूना लोड करें</button>
+          </div>
+          <div id="radiationStatus" class="ok-box">विकिरण वर्कशीट सक्रिय: केंद्र से बियरिंग व दूरी के अनुसार प्लॉट बन रहा है।</div>
+        </div>
       </div>
 
       <div class="card">
@@ -623,9 +763,12 @@
     const RECORDS_STORAGE_KEY = "hzb_survey_records_v1";
 
     let stations = [];
+    let intersectionPts = [];
+    let radiationRays = [];
     let shares = [];
     let lastPartitionLines = [];
     let lastTotalSqFt = 0;
+    let activeEdgeCount = 4;
     let deferredInstallPrompt = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -699,6 +842,43 @@
       }
     }
 
+    function setSurveyMethod(method) {
+      const sel = document.getElementById("surveyMethod");
+      if (sel) sel.value = method;
+      onSurveyMethodChange();
+    }
+
+    function onSurveyMethodChange() {
+      const method = document.getElementById("surveyMethod").value;
+      document.querySelectorAll(".method-btn").forEach((b) => b.classList.remove("active"));
+      const activeBtn = document.getElementById("tabBtn_" + method);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      document.querySelectorAll(".worksheet-pane").forEach((p) => p.classList.remove("active"));
+      const activePane = document.getElementById("ws_" + method);
+      if (activePane) activePane.classList.add("active");
+
+      const bowWrap = document.getElementById("bowditchFieldWrap");
+      if (bowWrap) bowWrap.style.display = method === "traverse" ? "block" : "none";
+
+      const badge = document.getElementById("activeMethodBadge");
+      if (badge) {
+        if (method === "intersection") badge.innerText = "विधि: प्रतिक्षेदन (Intersection)";
+        else if (method === "radiation") badge.innerText = "विधि: विकिरण (Radiation)";
+        else badge.innerText = "विधि: ट्रैवर्स (FB/BB)";
+      }
+
+      if (method === "intersection" && intersectionPts.length === 0) {
+        loadSampleIntersection();
+        return;
+      }
+      if (method === "radiation" && radiationRays.length === 0) {
+        loadSampleRadiation();
+        return;
+      }
+      recalcAll();
+    }
+
     function toFeet(val, unit) {
       const v = Number(val) || 0;
       if (unit === "link") return v * FT_PER_LINK;
@@ -738,6 +918,15 @@
       if (d <= 180) return `S ${(180 - d).toFixed(1)}° E`;
       if (d <= 270) return `S ${(d - 180).toFixed(1)}° W`;
       return `N ${(360 - d).toFixed(1)}° W`;
+    }
+
+    function parseCoordPair(str) {
+      if (!str) return { x: 0, y: 0 };
+      const parts = String(str).split(",").map((s) => parseFloat(s.trim()));
+      return {
+        x: !isNaN(parts[0]) ? parts[0] : 0,
+        y: !isNaN(parts[1]) ? parts[1] : 0
+      };
     }
 
     function addStation(fb = "0", bb = "180", dist = "100") {
@@ -824,6 +1013,170 @@
       renderStationRows();
       renderShareRows();
       recalcAll();
+    }
+
+    function addIntersectionPoint(brA = "30", brB = "315") {
+      intersectionPts.push({ brA: String(brA), brB: String(brB) });
+      renderIntersectionRows();
+      recalcAll();
+    }
+
+    function deleteIntersectionPoint(idx) {
+      if (intersectionPts.length <= 3) {
+        showStatus("⚠️ प्रतिक्षेदन विधि के लिए कम से कम 3 बिंदु आवश्यक हैं।");
+        return;
+      }
+      intersectionPts.splice(idx, 1);
+      renderIntersectionRows();
+      recalcAll();
+    }
+
+    function renderIntersectionRows() {
+      const tbody = document.getElementById("intersectionBody");
+      if (!tbody) return;
+      const mode = document.getElementById("bearingMode").value;
+      const ph = mode === "WCB" ? "0–360°" : "N 30 E";
+      tbody.innerHTML = intersectionPts.map((pt, i) => `
+        <tr>
+          <td><strong>P${i + 1}</strong></td>
+          <td><input type="text" value="${pt.brA}" placeholder="${ph}" oninput="intersectionPts[${i}].brA=this.value;recalcAll();" /></td>
+          <td><input type="text" value="${pt.brB}" placeholder="${ph}" oninput="intersectionPts[${i}].brB=this.value;recalcAll();" /></td>
+          <td><button type="button" class="btn btn-danger" onclick="deleteIntersectionPoint(${i})">✕</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function loadSampleIntersection() {
+      document.getElementById("intStAName").value = "स्टेशन A";
+      document.getElementById("intStBName").value = "स्टेशन B";
+      document.getElementById("intBaseDist").value = "200";
+      document.getElementById("intBaseBearing").value = "90";
+      document.getElementById("intStACoord").value = "0, 0";
+      intersectionPts = [
+        { brA: "0", brB: "323.13" },
+        { brA: "36.87", brB: "0" },
+        { brA: "53.13", brB: "18.43" },
+        { brA: "90", brB: "45" }
+      ];
+      renderIntersectionRows();
+      recalcAll();
+    }
+
+    function computeIntersectionPoly() {
+      const mode = document.getElementById("bearingMode").value;
+      const distUnit = document.getElementById("distUnit").value;
+      const stA = parseCoordPair(document.getElementById("intStACoord").value);
+      const baseDistFt = toFeet(document.getElementById("intBaseDist").value, distUnit);
+      const baseAz = parseBearingToDeg(document.getElementById("intBaseBearing").value, mode);
+      const bRad = ((isNaN(baseAz) ? 90 : baseAz) * Math.PI) / 180;
+      const stB = {
+        x: stA.x + baseDistFt * Math.sin(bRad),
+        y: stA.y + baseDistFt * Math.cos(bRad)
+      };
+
+      const poly = [];
+      let validCount = 0;
+
+      intersectionPts.forEach((item) => {
+        const azA = parseBearingToDeg(item.brA, mode);
+        const azB = parseBearingToDeg(item.brB, mode);
+        if (isNaN(azA) || isNaN(azB)) return;
+        const rA = (azA * Math.PI) / 180;
+        const rB = (azB * Math.PI) / 180;
+        const dxA = Math.sin(rA), dyA = Math.cos(rA);
+        const dxB = Math.sin(rB), dyB = Math.cos(rB);
+        const det = dxA * (-dyB) - dyA * (-dxB);
+        if (Math.abs(det) < 1e-7) return;
+        const rhsX = stB.x - stA.x;
+        const rhsY = stB.y - stA.y;
+        const tA = (rhsX * (-dyB) - rhsY * (-dxB)) / det;
+        if (tA > 0 && tA < 50000) {
+          poly.push({
+            x: stA.x + tA * dxA,
+            y: stA.y + tA * dyA
+          });
+          validCount++;
+        }
+      });
+
+      const statusEl = document.getElementById("intersectionStatus");
+      if (statusEl) {
+        statusEl.className = validCount >= 3 ? "ok-box" : "warn-box";
+        statusEl.innerText = validCount >= 3
+          ? `प्रतिक्षेदन विधि सक्रिय: ${validCount} बिंदुओं के प्रतिच्छेदन से प्लॉट तैयार है।`
+          : `प्रतिक्षेदन चेतावनी: कम से कम 3 वैध प्रतिच्छेदन बिंदु डालें (अभी ${validCount} वैध)।`;
+      }
+      return poly;
+    }
+
+    function addRadiationRay(br = "45", dist = "120") {
+      radiationRays.push({ br: String(br), dist: String(dist) });
+      renderRadiationRows();
+      recalcAll();
+    }
+
+    function deleteRadiationRay(idx) {
+      if (radiationRays.length <= 3) {
+        showStatus("⚠️ विकिरण विधि के लिए कम से कम 3 बिंदु आवश्यक हैं।");
+        return;
+      }
+      radiationRays.splice(idx, 1);
+      renderRadiationRows();
+      recalcAll();
+    }
+
+    function renderRadiationRows() {
+      const tbody = document.getElementById("radiationBody");
+      if (!tbody) return;
+      const mode = document.getElementById("bearingMode").value;
+      const ph = mode === "WCB" ? "0–360°" : "N 45 E";
+      tbody.innerHTML = radiationRays.map((ray, i) => `
+        <tr>
+          <td><strong>R${i + 1}</strong></td>
+          <td><input type="text" value="${ray.br}" placeholder="${ph}" oninput="radiationRays[${i}].br=this.value;recalcAll();" /></td>
+          <td><input type="number" step="any" value="${ray.dist}" oninput="radiationRays[${i}].dist=this.value;recalcAll();" /></td>
+          <td><button type="button" class="btn btn-danger" onclick="deleteRadiationRay(${i})">✕</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function loadSampleRadiation() {
+      document.getElementById("radCenterName").value = "केंद्र स्टेशन (O)";
+      document.getElementById("radCenterCoord").value = "0, 0";
+      radiationRays = [
+        { br: "0", dist: "120" },
+        { br: "90", dist: "150" },
+        { br: "180", dist: "120" },
+        { br: "270", dist: "150" }
+      ];
+      renderRadiationRows();
+      recalcAll();
+    }
+
+    function computeRadiationPoly() {
+      const mode = document.getElementById("bearingMode").value;
+      const distUnit = document.getElementById("distUnit").value;
+      const cPt = parseCoordPair(document.getElementById("radCenterCoord").value);
+      const poly = [];
+      radiationRays.forEach((ray) => {
+        const az = parseBearingToDeg(ray.br, mode);
+        const distFt = toFeet(ray.dist, distUnit);
+        if (!isNaN(az) && distFt > 0) {
+          const rad = (az * Math.PI) / 180;
+          poly.push({
+            x: cPt.x + distFt * Math.sin(rad),
+            y: cPt.y + distFt * Math.cos(rad)
+          });
+        }
+      });
+      const statusEl = document.getElementById("radiationStatus");
+      if (statusEl) {
+        statusEl.className = poly.length >= 3 ? "ok-box" : "warn-box";
+        statusEl.innerText = poly.length >= 3
+          ? `विकिरण विधि सक्रिय: केंद्रीय स्टेशन से ${poly.length} विकिरण बिंदुओं द्वारा प्लॉट तैयार है।`
+          : `विकिरण चेतावनी: कम से कम 3 वैध बियरिंग व दूरी डालें।`;
+      }
+      return poly;
     }
 
     function getPartUnitLabel(u) {
@@ -931,12 +1284,15 @@
       const sel = document.getElementById("parallelEdgeSel");
       wrap.style.display = dir === "PARALLEL" ? "block" : "none";
       const prev = sel.value;
-      sel.innerHTML = stations.map((st, i) => {
-        const n = (i + 1) % stations.length;
+      const count = Math.max(3, activeEdgeCount);
+      let opts = "";
+      for (let i = 0; i < count; i++) {
+        const n = (i + 1) % count;
         const lbl = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + n)}`;
-        return `<option value="${i}">मेड़ ${lbl} के समानांतर</option>`;
-      }).join("");
-      if (prev && Number(prev) < stations.length) sel.value = prev;
+        opts += `<option value="${i}">मेड़ ${lbl} के समानांतर</option>`;
+      }
+      sel.innerHTML = opts;
+      if (prev && Number(prev) < count) sel.value = prev;
     }
 
     function clipPolygonHalfPlane(poly, a, b, c) {
@@ -986,7 +1342,7 @@
         nx = 1; ny = 0;
       } else if (dir === "PARALLEL") {
         const eIdx = Number(document.getElementById("parallelEdgeSel").value) || 0;
-        const p1 = poly[eIdx];
+        const p1 = poly[eIdx % poly.length];
         const p2 = poly[(eIdx + 1) % poly.length];
         const dx = p2.x - p1.x;
         const dy = p2.y - p1.y;
@@ -1102,87 +1458,98 @@
 
     function recalcAll() {
       renderAminDetails();
-      updateParallelEdgeSelect();
+      const method = document.getElementById("surveyMethod").value;
       const mode = document.getElementById("bearingMode").value;
       const distUnit = document.getElementById("distUnit").value;
       const bowditchOn = document.getElementById("bowditchMode").value === "on";
 
-      let attractionWarnings = [];
-      const rawLegs = [];
+      let poly = [];
 
-      stations.forEach((st, i) => {
-        const fb = parseBearingToDeg(st.fb, mode);
-        const bb = parseBearingToDeg(st.bb, mode);
-        const distFt = toFeet(st.dist, distUnit);
-
-        let azDeg = fb;
-        if (!isNaN(fb) && !isNaN(bb)) {
-          const oppFb = (bb + 180) % 360;
-          let diff = Math.abs(fb - oppFb);
-          if (diff > 180) diff = 360 - diff;
-          if (diff > 1.0) {
-            const n = (i + 1) % stations.length;
-            const lbl = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + n)}`;
-            attractionWarnings.push(`मेड़ ${lbl} में अंतर ${diff.toFixed(1)}°`);
-          }
-          const r1 = (fb * Math.PI) / 180;
-          const r2 = (oppFb * Math.PI) / 180;
-          const avg = Math.atan2((Math.sin(r1) + Math.sin(r2)) / 2, (Math.cos(r1) + Math.cos(r2)) / 2);
-          azDeg = ((avg * 180) / Math.PI + 360) % 360;
-        } else if (isNaN(fb) && !isNaN(bb)) {
-          azDeg = (bb + 180) % 360;
-        }
-
-        const rad = (azDeg * Math.PI) / 180;
-        const dEast = isNaN(azDeg) ? 0 : distFt * Math.sin(rad);
-        const dNorth = isNaN(azDeg) ? 0 : distFt * Math.cos(rad);
-        rawLegs.push({ dEast, dNorth, distFt });
-      });
-
-      const attBox = document.getElementById("attractionStatus");
-      if (attractionWarnings.length > 0) {
-        attBox.className = "warn-box";
-        attBox.innerHTML = `⚠️ स्थानीय आकर्षण (Local Attraction) की संभावना: ${attractionWarnings.join(", ")}। सुधार के लिए ऊपर "स्थानीय आकर्षण सुधारें" दबाएं।`;
+      if (method === "intersection") {
+        poly = computeIntersectionPoly();
+      } else if (method === "radiation") {
+        poly = computeRadiationPoly();
       } else {
-        attBox.className = "ok-box";
-        attBox.innerHTML = `✅ स्थानीय आकर्षण जाँच: सभी स्टेशनों पर FB और BB का अंतर 1° के भीतर है।`;
-      }
+        let attractionWarnings = [];
+        const rawLegs = [];
 
-      const pts = [{ x: 0, y: 0 }];
-      for (let i = 0; i < rawLegs.length; i++) {
-        pts.push({
-          x: pts[i].x + rawLegs[i].dEast,
-          y: pts[i].y + rawLegs[i].dNorth
+        stations.forEach((st, i) => {
+          const fb = parseBearingToDeg(st.fb, mode);
+          const bb = parseBearingToDeg(st.bb, mode);
+          const distFt = toFeet(st.dist, distUnit);
+
+          let azDeg = fb;
+          if (!isNaN(fb) && !isNaN(bb)) {
+            const oppFb = (bb + 180) % 360;
+            let diff = Math.abs(fb - oppFb);
+            if (diff > 180) diff = 360 - diff;
+            if (diff > 1.0) {
+              const n = (i + 1) % stations.length;
+              const lbl = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + n)}`;
+              attractionWarnings.push(`मेड़ ${lbl} में अंतर ${diff.toFixed(1)}°`);
+            }
+            const r1 = (fb * Math.PI) / 180;
+            const r2 = (oppFb * Math.PI) / 180;
+            const avg = Math.atan2((Math.sin(r1) + Math.sin(r2)) / 2, (Math.cos(r1) + Math.cos(r2)) / 2);
+            azDeg = ((avg * 180) / Math.PI + 360) % 360;
+          } else if (isNaN(fb) && !isNaN(bb)) {
+            azDeg = (bb + 180) % 360;
+          }
+
+          const rad = (azDeg * Math.PI) / 180;
+          const dEast = isNaN(azDeg) ? 0 : distFt * Math.sin(rad);
+          const dNorth = isNaN(azDeg) ? 0 : distFt * Math.cos(rad);
+          rawLegs.push({ dEast, dNorth, distFt });
         });
-      }
 
-      const lastPt = pts[pts.length - 1];
-      const errE = lastPt.x - pts[0].x;
-      const errN = lastPt.y - pts[0].y;
-      const closeErrFt = Math.hypot(errE, errN);
-      const totalPerimFt = rawLegs.reduce((acc, l) => acc + l.distFt, 0) || 1;
-
-      document.getElementById("closingStatus").innerHTML =
-        `क्लोजिंग त्रुटि (Closing Error): <strong>${(closeErrFt / FT_PER_LINK).toFixed(1)} कड़ी</strong> (${closeErrFt.toFixed(2)} फीट) | पूर्व त्रुटि: ${errE.toFixed(2)} फीट, उत्तर त्रुटि: ${errN.toFixed(2)} फीट`;
-
-      const adjPts = [];
-      let cumE = 0, cumN = 0, cumDist = 0;
-      for (let i = 0; i < rawLegs.length; i++) {
-        cumDist += rawLegs[i].distFt;
-        cumE += rawLegs[i].dEast;
-        cumN += rawLegs[i].dNorth;
-        if (bowditchOn && i < rawLegs.length - 1) {
-          const factor = cumDist / totalPerimFt;
-          adjPts.push({ x: cumE - errE * factor, y: cumN - errN * factor });
-        } else if (bowditchOn && i === rawLegs.length - 1) {
-          adjPts.push({ x: 0, y: 0 });
+        const attBox = document.getElementById("attractionStatus");
+        if (attractionWarnings.length > 0) {
+          attBox.className = "warn-box";
+          attBox.innerHTML = `⚠️ स्थानीय आकर्षण (Local Attraction) की संभावना: ${attractionWarnings.join(", ")}। सुधार के लिए ऊपर "स्थानीय आकर्षण सुधारें" दबाएं।`;
         } else {
-          adjPts.push({ x: cumE, y: cumN });
+          attBox.className = "ok-box";
+          attBox.innerHTML = `✅ स्थानीय आकर्षण जाँच: सभी स्टेशनों पर FB और BB का अंतर 1° के भीतर है।`;
         }
+
+        const pts = [{ x: 0, y: 0 }];
+        for (let i = 0; i < rawLegs.length; i++) {
+          pts.push({
+            x: pts[i].x + rawLegs[i].dEast,
+            y: pts[i].y + rawLegs[i].dNorth
+          });
+        }
+
+        const lastPt = pts[pts.length - 1];
+        const errE = lastPt.x - pts[0].x;
+        const errN = lastPt.y - pts[0].y;
+        const closeErrFt = Math.hypot(errE, errN);
+        const totalPerimFt = rawLegs.reduce((acc, l) => acc + l.distFt, 0) || 1;
+
+        document.getElementById("closingStatus").innerHTML =
+          `क्लोजिंग त्रुटि (Closing Error): <strong>${(closeErrFt / FT_PER_LINK).toFixed(1)} कड़ी</strong> (${closeErrFt.toFixed(2)} फीट) | पूर्व त्रुटि: ${errE.toFixed(2)} फीट, उत्तर त्रुटि: ${errN.toFixed(2)} फीट`;
+
+        const adjPts = [];
+        let cumE = 0, cumN = 0, cumDist = 0;
+        for (let i = 0; i < rawLegs.length; i++) {
+          cumDist += rawLegs[i].distFt;
+          cumE += rawLegs[i].dEast;
+          cumN += rawLegs[i].dNorth;
+          if (bowditchOn && i < rawLegs.length - 1) {
+            const factor = cumDist / totalPerimFt;
+            adjPts.push({ x: cumE - errE * factor, y: cumN - errN * factor });
+          } else if (bowditchOn && i === rawLegs.length - 1) {
+            adjPts.push({ x: 0, y: 0 });
+          } else {
+            adjPts.push({ x: cumE, y: cumN });
+          }
+        }
+        poly = adjPts.length > 3 && Math.hypot(adjPts[adjPts.length - 1].x - adjPts[0].x, adjPts[adjPts.length - 1].y - adjPts[0].y) < 1e-6
+          ? adjPts.slice(0, -1)
+          : adjPts;
       }
-      const poly = adjPts.length > 3 && Math.hypot(adjPts[adjPts.length - 1].x - adjPts[0].x, adjPts[adjPts.length - 1].y - adjPts[0].y) < 1e-6
-        ? adjPts.slice(0, -1)
-        : adjPts;
+
+      activeEdgeCount = Math.max(3, poly.length || stations.length);
+      updateParallelEdgeSelect();
 
       const totalSqFt = polygonAreaSqFt(poly);
       lastTotalSqFt = totalSqFt;
@@ -1217,7 +1584,7 @@
         ctx.fillStyle = "#6b7280";
         ctx.font = "15px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("सर्वे बियरिंग और दूरी डालने पर प्लॉट का नक्शा यहाँ बनेगा", w / 2, h / 2);
+        ctx.fillText("सर्वे वर्कशीट में बियरिंग और दूरी डालने पर प्लॉट का नक्शा यहाँ बनेगा", w / 2, h / 2);
         return;
       }
 
@@ -1334,12 +1701,15 @@
         khesra: document.getElementById("plotKhesra").value.trim(),
         owner: document.getElementById("plotOwner").value.trim(),
         date: document.getElementById("plotDate").value,
+        surveyMethod: document.getElementById("surveyMethod").value,
         bearingMode: document.getElementById("bearingMode").value,
         distUnit: document.getElementById("distUnit").value,
         bowditchMode: document.getElementById("bowditchMode").value,
         partUnit: document.getElementById("partUnit").value,
         partDir: document.getElementById("partDir").value,
         stations: JSON.parse(JSON.stringify(stations)),
+        intersectionPts: JSON.parse(JSON.stringify(intersectionPts)),
+        radiationRays: JSON.parse(JSON.stringify(radiationRays)),
         shares: JSON.parse(JSON.stringify(shares))
       };
       let list = [];
@@ -1360,16 +1730,21 @@
       document.getElementById("plotKhesra").value = rec.khesra || "";
       document.getElementById("plotOwner").value = rec.owner || "";
       document.getElementById("plotDate").value = rec.date || "";
+      document.getElementById("surveyMethod").value = rec.surveyMethod || "traverse";
       document.getElementById("bearingMode").value = rec.bearingMode || "WCB";
       document.getElementById("distUnit").value = rec.distUnit || "link";
       document.getElementById("bowditchMode").value = rec.bowditchMode || "on";
       document.getElementById("partUnit").value = rec.partUnit || "decimal";
       document.getElementById("partDir").value = rec.partDir || "NS";
       stations = rec.stations || [];
+      intersectionPts = rec.intersectionPts || [];
+      radiationRays = rec.radiationRays || [];
       shares = rec.shares || [];
       renderStationRows();
+      renderIntersectionRows();
+      renderRadiationRows();
       renderShareRows();
-      recalcAll();
+      onSurveyMethodChange();
       showStatus("✅ सहेजा गया सर्वे रिकॉर्ड लोड हो गया है।");
     }
 
