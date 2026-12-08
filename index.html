@@ -178,7 +178,7 @@
       margin: 14px auto;
       padding: 0 12px;
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
+      grid-template-columns: 1.08fr 0.97fr;
       gap: 14px;
     }
     @media (max-width: 900px) {
@@ -289,8 +289,9 @@
     }
     th, td {
       border: 1px solid var(--border);
-      padding: 6px 6px;
+      padding: 6px 5px;
       text-align: center;
+      vertical-align: middle;
     }
     th {
       background: #dcfce7;
@@ -298,8 +299,30 @@
       font-weight: 800;
     }
     td input, td select {
-      padding: 5px 6px;
+      padding: 5px 5px;
       font-size: 12.5px;
+    }
+    .qb-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 132px;
+    }
+    .qb-group select {
+      width: 44px;
+      padding: 5px 2px;
+      font-weight: 800;
+      text-align: center;
+      background: #f0fdf4;
+      color: var(--primary);
+      border-color: #86efac;
+    }
+    .qb-group input {
+      width: 54px;
+      padding: 5px 4px;
+      text-align: center;
+      font-weight: 700;
     }
     .btn {
       border: none;
@@ -523,7 +546,7 @@
         <div class="grid-3">
           <div class="field">
             <label>बियरिंग पद्धति</label>
-            <select id="bearingMode" onchange="recalcAll()">
+            <select id="bearingMode" onchange="onBearingModeChange()">
               <option value="WCB" selected>WCB (0° – 360°)</option>
               <option value="QB">Quadrant (N/S ° E/W)</option>
             </select>
@@ -546,18 +569,19 @@
           </div>
         </div>
 
+        <div id="bearingModeHint" class="info-box" style="margin-top:0;margin-bottom:8px;">
+          <strong>WCB पद्धति सक्रिय:</strong> नीचे तालिका में 0° से 360° तक सीधे कोण लिखें।
+        </div>
+
         <!-- WORKSHEET 1: TRAVERSE -->
         <div class="worksheet-pane active" id="ws_traverse">
-          <div class="info-box" style="margin-top:0;margin-bottom:8px;">
-            <strong>ट्रैवर्स वर्कशीट:</strong> प्रत्येक स्टेशन (मेड़) की फॉरवर्ड बियरिंग (FB), बैकवर्ड बियरिंग (BB) और दूरी दर्ज करें।
-          </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
                   <th>मेड़</th>
-                  <th>फॉरवर्ड बियरिंग (FB)</th>
-                  <th>बैकवर्ड बियरिंग (BB)</th>
+                  <th id="th_trav_fb">फॉरवर्ड बियरिंग (FB — 0°–360°)</th>
+                  <th id="th_trav_bb">बैकवर्ड बियरिंग (BB — 0°–360°)</th>
                   <th>दूरी</th>
                   <th>हटाएं</th>
                 </tr>
@@ -576,10 +600,10 @@
           <div id="closingStatus" class="info-box">क्लोजिंग त्रुटि: गणना के लिए तैयार।</div>
         </div>
 
-        <!-- WORKSHEET 2: INTERSECTION (प्रतिक्षेदन विधि — 4 कॉलम: रेखा, दूरी, F.B., B.B. — पूर्णतः कस्टमाइज नाम) -->
+        <!-- WORKSHEET 2: INTERSECTION (प्रतिक्षेदन विधि — 4 कॉलम: रेखा/चिह्न कस्टमाइज, दूरी, F.B., B.B.) -->
         <div class="worksheet-pane" id="ws_intersection">
           <div class="info-box" style="margin-top:0;margin-bottom:8px;">
-            <strong>प्रतिक्षेदन विधि (पूर्ण कस्टमाइज वर्कशीट):</strong> पहली पंक्ति में अपनी आधार रेखा (जैसे <strong>MN</strong> या <strong>AB</strong>) की दूरी, <strong>F.B.</strong> व <strong>B.B.</strong> लिखें। नीचे की पंक्तियों में <strong>रेखा</strong> कॉलम में आप अपनी मर्जी से कुछ भी नाम लिख सकते हैं — जैसे <strong>पेड़, घर, पिलर, मंदिर, कुआँ, मेड़ कोना</strong> आदि। वही नाम नक्शे पर भी दिखेगा।
+            <strong>प्रतिक्षेदन विधि (पूर्ण कस्टमाइज वर्कशीट):</strong> पहली पंक्ति में आधार रेखा (जैसे <strong>MN</strong>) की दूरी, <strong>F.B.</strong> व <strong>B.B.</strong> लिखें। नीचे <strong>रेखा / चिह्न</strong> कॉलम में पेड़, घर, पिलर, कुआँ, मंदिर आदि कुछ भी नाम लिख सकते हैं।
           </div>
 
           <div class="quick-chips no-print">
@@ -608,8 +632,8 @@
                 <tr>
                   <th>रेखा / चिह्न (कस्टमाइज)</th>
                   <th>दूरी</th>
-                  <th>F.B.</th>
-                  <th>B.B.</th>
+                  <th id="th_int_fb">F.B. (0°–360°)</th>
+                  <th id="th_int_bb">B.B. (0°–360°)</th>
                   <th>हटाएं</th>
                 </tr>
               </thead>
@@ -645,7 +669,7 @@
               <thead>
                 <tr>
                   <th>कोना / चिह्न (कस्टमाइज)</th>
-                  <th>बियरिंग (O → बिंदु)</th>
+                  <th id="th_rad_br">बियरिंग (0°–360°)</th>
                   <th>दूरी</th>
                   <th>हटाएं</th>
                 </tr>
@@ -788,6 +812,7 @@
     let activeEdgeCount = 4;
     let activeVertexLabels = [];
     let activeBaseLineInfo = null;
+    let prevBearingMode = "WCB";
     let deferredInstallPrompt = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -869,6 +894,146 @@
       }
     }
 
+    function parseBearingToDeg(str, mode) {
+      if (str === undefined || str === null || str === "") return NaN;
+      const clean = String(str).trim().toUpperCase();
+      const m = clean.match(/^([NS])\s*(\d+(?:\.\d+)?)\s*([EW])$/);
+      if (m) {
+        const ns = m[1];
+        const ang = parseFloat(m[2]);
+        const ew = m[3];
+        if (ns === "N" && ew === "E") return ang;
+        if (ns === "S" && ew === "E") return 180 - ang;
+        if (ns === "S" && ew === "W") return 180 + ang;
+        if (ns === "N" && ew === "W") return 360 - ang;
+        return NaN;
+      }
+      const num = parseFloat(clean.replace(/[^\d.-]/g, ""));
+      if (isNaN(num)) return NaN;
+      return ((num % 360) + 360) % 360;
+    }
+
+    function wcbDegToQbParts(deg) {
+      const d = ((Number(deg) % 360) + 360) % 360;
+      if (d <= 90) return { ns: "N", ang: Number(d.toFixed(2)), ew: "E" };
+      if (d <= 180) return { ns: "S", ang: Number((180 - d).toFixed(2)), ew: "E" };
+      if (d <= 270) return { ns: "S", ang: Number((d - 180).toFixed(2)), ew: "W" };
+      return { ns: "N", ang: Number((360 - d).toFixed(2)), ew: "W" };
+    }
+
+    function formatDegToMode(deg, mode) {
+      const d = ((Number(deg) % 360) + 360) % 360;
+      if (mode === "WCB") return String(Number(d.toFixed(2)));
+      const qb = wcbDegToQbParts(d);
+      return `${qb.ns} ${qb.ang} ${qb.ew}`;
+    }
+
+    function parseQbStringParts(val) {
+      const clean = String(val ?? "").trim().toUpperCase();
+      const m = clean.match(/^([NS])\s*(\d+(?:\.\d+)?)?\s*([EW])$/);
+      if (m) {
+        return { ns: m[1], ang: m[2] !== undefined ? m[2] : "0", ew: m[3] };
+      }
+      const deg = parseBearingToDeg(clean, "WCB");
+      if (!isNaN(deg)) {
+        const qb = wcbDegToQbParts(deg);
+        return { ns: qb.ns, ang: String(qb.ang), ew: qb.ew };
+      }
+      return { ns: "N", ang: "", ew: "E" };
+    }
+
+    function renderBearingCell(arrName, idx, field, rawVal, mode) {
+      if (mode === "WCB") {
+        const deg = parseBearingToDeg(rawVal, "WCB");
+        const disp = !isNaN(deg) && String(rawVal).match(/[NS].*[EW]/i) ? String(Number(deg.toFixed(2))) : escAttr(rawVal);
+        return `<input type="text" value="${disp}" placeholder="0–360°" oninput="${arrName}[${idx}].${field}=this.value;recalcAll();" />`;
+      } else {
+        const parts = parseQbStringParts(rawVal);
+        return `
+          <div class="qb-group">
+            <select onchange="updateQbBearing('${arrName}', ${idx}, '${field}', this.parentElement)">
+              <option value="N" ${parts.ns === "N" ? "selected" : ""}>N</option>
+              <option value="S" ${parts.ns === "S" ? "selected" : ""}>S</option>
+            </select>
+            <input type="number" step="any" min="0" max="90" value="${escAttr(parts.ang)}" placeholder="0–90°"
+              oninput="updateQbBearing('${arrName}', ${idx}, '${field}', this.parentElement)" />
+            <select onchange="updateQbBearing('${arrName}', ${idx}, '${field}', this.parentElement)">
+              <option value="E" ${parts.ew === "E" ? "selected" : ""}>E</option>
+              <option value="W" ${parts.ew === "W" ? "selected" : ""}>W</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    function updateQbBearing(arrName, idx, field, groupEl) {
+      if (!groupEl) return;
+      const sels = groupEl.querySelectorAll("select");
+      const inp = groupEl.querySelector("input");
+      const ns = sels[0] ? sels[0].value : "N";
+      const ew = sels[1] ? sels[1].value : "E";
+      const ang = inp && inp.value !== "" ? inp.value : "0";
+      const valStr = `${ns} ${ang} ${ew}`;
+      if (arrName === "stations" && stations[idx]) stations[idx][field] = valStr;
+      else if (arrName === "intersectionPts" && intersectionPts[idx]) intersectionPts[idx][field] = valStr;
+      else if (arrName === "radiationRays" && radiationRays[idx]) radiationRays[idx][field] = valStr;
+      recalcAll();
+    }
+
+    function updateBearingTableHeaders() {
+      const mode = document.getElementById("bearingMode").value;
+      const hint = document.getElementById("bearingModeHint");
+      const thTravFb = document.getElementById("th_trav_fb");
+      const thTravBb = document.getElementById("th_trav_bb");
+      const thIntFb = document.getElementById("th_int_fb");
+      const thIntBb = document.getElementById("th_int_bb");
+      const thRadBr = document.getElementById("th_rad_br");
+
+      if (mode === "QB") {
+        if (hint) hint.innerHTML = "<strong>Quadrant पद्धति (N/S ° E/W) सक्रिय:</strong> नीचे तालिका के कॉलम अब <strong>N/S + कोण (0°–90°) + E/W</strong> के हिसाब से बदल गए हैं।";
+        if (thTravFb) thTravFb.innerText = "FB (N/S — कोण — E/W)";
+        if (thTravBb) thTravBb.innerText = "BB (N/S — कोण — E/W)";
+        if (thIntFb) thIntFb.innerText = "F.B. (N/S — कोण — E/W)";
+        if (thIntBb) thIntBb.innerText = "B.B. (N/S — कोण — E/W)";
+        if (thRadBr) thRadBr.innerText = "बियरिंग (N/S — कोण — E/W)";
+      } else {
+        if (hint) hint.innerHTML = "<strong>WCB पद्धति (0°–360°) सक्रिय:</strong> नीचे तालिका में 0° से 360° तक सीधे कोण लिखें।";
+        if (thTravFb) thTravFb.innerText = "फॉरवर्ड बियरिंग (FB — 0°–360°)";
+        if (thTravBb) thTravBb.innerText = "बैकवर्ड बियरिंग (BB — 0°–360°)";
+        if (thIntFb) thIntFb.innerText = "F.B. (0°–360°)";
+        if (thIntBb) thIntBb.innerText = "B.B. (0°–360°)";
+        if (thRadBr) thRadBr.innerText = "बियरिंग (0°–360°)";
+      }
+    }
+
+    function onBearingModeChange() {
+      const newMode = document.getElementById("bearingMode").value;
+      if (newMode !== prevBearingMode) {
+        stations.forEach((st) => {
+          const d1 = parseBearingToDeg(st.fb, prevBearingMode);
+          const d2 = parseBearingToDeg(st.bb, prevBearingMode);
+          if (!isNaN(d1)) st.fb = formatDegToMode(d1, newMode);
+          if (!isNaN(d2)) st.bb = formatDegToMode(d2, newMode);
+        });
+        intersectionPts.forEach((pt) => {
+          const d1 = parseBearingToDeg(pt.fb, prevBearingMode);
+          const d2 = parseBearingToDeg(pt.bb, prevBearingMode);
+          if (!isNaN(d1)) pt.fb = formatDegToMode(d1, newMode);
+          if (!isNaN(d2)) pt.bb = formatDegToMode(d2, newMode);
+        });
+        radiationRays.forEach((ray) => {
+          const d1 = parseBearingToDeg(ray.br, prevBearingMode);
+          if (!isNaN(d1)) ray.br = formatDegToMode(d1, newMode);
+        });
+        prevBearingMode = newMode;
+      }
+      updateBearingTableHeaders();
+      renderStationRows();
+      renderIntersectionRows();
+      renderRadiationRows();
+      recalcAll();
+    }
+
     function setSurveyMethod(method) {
       const sel = document.getElementById("surveyMethod");
       if (sel) sel.value = method;
@@ -895,6 +1060,8 @@
         else badge.innerText = "विधि: ट्रैवर्स (FB/BB)";
       }
 
+      updateBearingTableHeaders();
+
       if (method === "intersection" && intersectionPts.length === 0) {
         loadSampleIntersection();
         return;
@@ -914,39 +1081,6 @@
       return v;
     }
 
-    function parseBearingToDeg(str, mode) {
-      if (!str) return NaN;
-      const clean = String(str).trim().toUpperCase();
-      if (mode === "WCB") {
-        const num = parseFloat(clean.replace(/[^\d.-]/g, ""));
-        if (isNaN(num)) return NaN;
-        return ((num % 360) + 360) % 360;
-      } else {
-        const m = clean.match(/^([NS])\s*(\d+(?:\.\d+)?)\s*([EW])$/);
-        if (!m) {
-          const num = parseFloat(clean);
-          return isNaN(num) ? NaN : ((num % 360) + 360) % 360;
-        }
-        const ns = m[1];
-        const ang = parseFloat(m[2]);
-        const ew = m[3];
-        if (ns === "N" && ew === "E") return ang;
-        if (ns === "S" && ew === "E") return 180 - ang;
-        if (ns === "S" && ew === "W") return 180 + ang;
-        if (ns === "N" && ew === "W") return 360 - ang;
-        return NaN;
-      }
-    }
-
-    function formatDegToMode(deg, mode) {
-      const d = ((Number(deg) % 360) + 360) % 360;
-      if (mode === "WCB") return d.toFixed(1) + "°";
-      if (d <= 90) return `N ${d.toFixed(1)}° E`;
-      if (d <= 180) return `S ${(180 - d).toFixed(1)}° E`;
-      if (d <= 270) return `S ${(d - 180).toFixed(1)}° W`;
-      return `N ${(360 - d).toFixed(1)}° W`;
-    }
-
     function parseCoordPair(str) {
       if (!str) return { x: 0, y: 0 };
       const parts = String(str).split(",").map((s) => parseFloat(s.trim()));
@@ -957,7 +1091,14 @@
     }
 
     function addStation(fb = "0", bb = "180", dist = "100") {
-      stations.push({ fb: String(fb), bb: String(bb), dist: String(dist) });
+      const mode = document.getElementById("bearingMode").value;
+      const d1 = parseBearingToDeg(fb, "WCB");
+      const d2 = parseBearingToDeg(bb, "WCB");
+      stations.push({
+        fb: !isNaN(d1) ? formatDegToMode(d1, mode) : String(fb),
+        bb: !isNaN(d2) ? formatDegToMode(d2, mode) : String(bb),
+        dist: String(dist)
+      });
       renderStationRows();
       recalcAll();
     }
@@ -975,16 +1116,14 @@
     function renderStationRows() {
       const tbody = document.getElementById("stationBody");
       const mode = document.getElementById("bearingMode").value;
-      const phFb = mode === "WCB" ? "0–360°" : "N 45 E";
-      const phBb = mode === "WCB" ? "0–360°" : "S 45 W";
       tbody.innerHTML = stations.map((st, i) => {
         const nextIdx = (i + 1) % stations.length;
         const label = `${String.fromCharCode(65 + i)}${String.fromCharCode(65 + nextIdx)}`;
         return `
           <tr>
             <td><strong>${label}</strong></td>
-            <td><input type="text" value="${escAttr(st.fb)}" placeholder="${phFb}" oninput="stations[${i}].fb=this.value;recalcAll();" /></td>
-            <td><input type="text" value="${escAttr(st.bb)}" placeholder="${phBb}" oninput="stations[${i}].bb=this.value;recalcAll();" /></td>
+            <td>${renderBearingCell("stations", i, "fb", st.fb, mode)}</td>
+            <td>${renderBearingCell("stations", i, "bb", st.bb, mode)}</td>
             <td><input type="number" step="any" value="${escAttr(st.dist)}" oninput="stations[${i}].dist=this.value;recalcAll();" /></td>
             <td><button type="button" class="btn btn-danger" onclick="deleteStation(${i})">✕</button></td>
           </tr>
@@ -1010,8 +1149,8 @@
             );
             const avgFb = ((avgRad * 180) / Math.PI + 360) % 360;
             const avgBb = (avgFb + 180) % 360;
-            st.fb = formatDegToMode(avgFb, mode).replace("°", "");
-            st.bb = formatDegToMode(avgBb, mode).replace("°", "");
+            st.fb = formatDegToMode(avgFb, mode);
+            st.bb = formatDegToMode(avgBb, mode);
           }
         }
       });
@@ -1025,18 +1164,19 @@
       document.getElementById("plotKhata").value = "28";
       document.getElementById("plotKhesra").value = "104";
       document.getElementById("plotOwner").value = "राजेश प्रसाद";
-      document.getElementById("bearingMode").value = "WCB";
+      const mode = document.getElementById("bearingMode").value;
       document.getElementById("distUnit").value = "link";
       stations = [
-        { fb: "0", bb: "180", dist: "200" },
-        { fb: "90", bb: "270", dist: "150" },
-        { fb: "180", bb: "0", dist: "200" },
-        { fb: "270", bb: "90", dist: "150" }
+        { fb: formatDegToMode(0, mode), bb: formatDegToMode(180, mode), dist: "200" },
+        { fb: formatDegToMode(90, mode), bb: formatDegToMode(270, mode), dist: "150" },
+        { fb: formatDegToMode(180, mode), bb: formatDegToMode(0, mode), dist: "200" },
+        { fb: formatDegToMode(270, mode), bb: formatDegToMode(90, mode), dist: "150" }
       ];
       shares = [
         { name: "हिस्सेदार 1", val: "15" },
         { name: "हिस्सेदार 2", val: "15" }
       ];
+      updateBearingTableHeaders();
       renderStationRows();
       renderShareRows();
       recalcAll();
@@ -1044,11 +1184,14 @@
 
     function addIntersectionPoint(line = "", dist = "", fb = "120", bb = "240") {
       const idx = intersectionPts.length;
+      const mode = document.getElementById("bearingMode").value;
+      const d1 = parseBearingToDeg(fb, "WCB");
+      const d2 = parseBearingToDeg(bb, "WCB");
       intersectionPts.push({
         line: line || `बिंदु-${idx}`,
         dist: String(dist),
-        fb: String(fb),
-        bb: String(bb)
+        fb: !isNaN(d1) ? formatDegToMode(d1, mode) : String(fb),
+        bb: !isNaN(d2) ? formatDegToMode(d2, mode) : String(bb)
       });
       renderIntersectionRows();
       recalcAll();
@@ -1072,7 +1215,6 @@
       const tbody = document.getElementById("intersectionBody");
       if (!tbody) return;
       const mode = document.getElementById("bearingMode").value;
-      const ph = mode === "WCB" ? "0–360°" : "N 30 E";
       tbody.innerHTML = intersectionPts.map((pt, i) => {
         const isBase = i === 0;
         const distCell = isBase
@@ -1087,8 +1229,8 @@
                 oninput="intersectionPts[${i}].line=this.value;recalcAll();" />
             </td>
             <td>${distCell}</td>
-            <td><input type="text" value="${escAttr(pt.fb)}" placeholder="${ph}" oninput="intersectionPts[${i}].fb=this.value;recalcAll();" /></td>
-            <td><input type="text" value="${escAttr(pt.bb)}" placeholder="${ph}" oninput="intersectionPts[${i}].bb=this.value;recalcAll();" /></td>
+            <td>${renderBearingCell("intersectionPts", i, "fb", pt.fb, mode)}</td>
+            <td>${renderBearingCell("intersectionPts", i, "bb", pt.bb, mode)}</td>
             <td>${isBase ? `<span style="font-size:11px;color:var(--muted);font-weight:700;">आधार</span>` : `<button type="button" class="btn btn-danger" onclick="deleteIntersectionPoint(${i})">✕</button>`}</td>
           </tr>
         `;
@@ -1096,17 +1238,18 @@
     }
 
     function loadSampleIntersection() {
-      document.getElementById("bearingMode").value = "WCB";
+      const mode = document.getElementById("bearingMode").value;
       document.getElementById("distUnit").value = "m";
       intersectionPts = [
-        { line: "MN (आधार)", dist: "30", fb: "130", bb: "310" },
-        { line: "पेड़ (T1)", dist: "", fb: "230", bb: "265" },
-        { line: "पेड़ (T2)", dist: "", fb: "160", bb: "200" },
-        { line: "पेड़ (T3)", dist: "", fb: "100", bb: "85" },
-        { line: "पिलर (P)", dist: "", fb: "80", bb: "30" },
-        { line: "घर (B)", dist: "", fb: "42", bb: "0" },
-        { line: "पेड़ (S)", dist: "", fb: "290", bb: "330" }
+        { line: "MN (आधार)", dist: "30", fb: formatDegToMode(130, mode), bb: formatDegToMode(310, mode) },
+        { line: "पेड़ (T1)", dist: "", fb: formatDegToMode(230, mode), bb: formatDegToMode(265, mode) },
+        { line: "पेड़ (T2)", dist: "", fb: formatDegToMode(160, mode), bb: formatDegToMode(200, mode) },
+        { line: "पेड़ (T3)", dist: "", fb: formatDegToMode(100, mode), bb: formatDegToMode(85, mode) },
+        { line: "पिलर (P)", dist: "", fb: formatDegToMode(80, mode), bb: formatDegToMode(30, mode) },
+        { line: "घर (B)", dist: "", fb: formatDegToMode(42, mode), bb: formatDegToMode(0, mode) },
+        { line: "पेड़ (S)", dist: "", fb: formatDegToMode(290, mode), bb: formatDegToMode(330, mode) }
       ];
+      updateBearingTableHeaders();
       renderIntersectionRows();
       recalcAll();
     }
@@ -1193,7 +1336,13 @@
 
     function addRadiationRay(label = "", br = "45", dist = "120") {
       const idx = radiationRays.length + 1;
-      radiationRays.push({ label: label || `बिंदु-${idx}`, br: String(br), dist: String(dist) });
+      const mode = document.getElementById("bearingMode").value;
+      const d1 = parseBearingToDeg(br, "WCB");
+      radiationRays.push({
+        label: label || `बिंदु-${idx}`,
+        br: !isNaN(d1) ? formatDegToMode(d1, mode) : String(br),
+        dist: String(dist)
+      });
       renderRadiationRows();
       recalcAll();
     }
@@ -1212,7 +1361,6 @@
       const tbody = document.getElementById("radiationBody");
       if (!tbody) return;
       const mode = document.getElementById("bearingMode").value;
-      const ph = mode === "WCB" ? "0–360°" : "N 45 E";
       tbody.innerHTML = radiationRays.map((ray, i) => `
         <tr>
           <td>
@@ -1221,7 +1369,7 @@
               style="font-weight:700;"
               oninput="radiationRays[${i}].label=this.value;recalcAll();" />
           </td>
-          <td><input type="text" value="${escAttr(ray.br)}" placeholder="${ph}" oninput="radiationRays[${i}].br=this.value;recalcAll();" /></td>
+          <td>${renderBearingCell("radiationRays", i, "br", ray.br, mode)}</td>
           <td><input type="number" step="any" value="${escAttr(ray.dist)}" oninput="radiationRays[${i}].dist=this.value;recalcAll();" /></td>
           <td><button type="button" class="btn btn-danger" onclick="deleteRadiationRay(${i})">✕</button></td>
         </tr>
@@ -1229,14 +1377,16 @@
     }
 
     function loadSampleRadiation() {
+      const mode = document.getElementById("bearingMode").value;
       document.getElementById("radCenterName").value = "केंद्र स्टेशन (O)";
       document.getElementById("radCenterCoord").value = "0, 0";
       radiationRays = [
-        { label: "पिलर-1", br: "0", dist: "120" },
-        { label: "पेड़", br: "90", dist: "150" },
-        { label: "घर कोना", br: "180", dist: "120" },
-        { label: "पिलर-2", br: "270", dist: "150" }
+        { label: "पिलर-1", br: formatDegToMode(0, mode), dist: "120" },
+        { label: "पेड़", br: formatDegToMode(90, mode), dist: "150" },
+        { label: "घर कोना", br: formatDegToMode(180, mode), dist: "120" },
+        { label: "पिलर-2", br: formatDegToMode(270, mode), dist: "150" }
       ];
+      updateBearingTableHeaders();
       renderRadiationRows();
       recalcAll();
     }
@@ -1866,7 +2016,9 @@
       document.getElementById("plotOwner").value = rec.owner || "";
       document.getElementById("plotDate").value = rec.date || "";
       document.getElementById("surveyMethod").value = rec.surveyMethod || "traverse";
-      document.getElementById("bearingMode").value = rec.bearingMode || "WCB";
+      const loadedMode = rec.bearingMode || "WCB";
+      document.getElementById("bearingMode").value = loadedMode;
+      prevBearingMode = loadedMode;
       document.getElementById("distUnit").value = rec.distUnit || "link";
       document.getElementById("bowditchMode").value = rec.bowditchMode || "on";
       document.getElementById("partUnit").value = rec.partUnit || "decimal";
@@ -1875,6 +2027,7 @@
       intersectionPts = rec.intersectionPts || [];
       radiationRays = rec.radiationRays || [];
       shares = rec.shares || [];
+      updateBearingTableHeaders();
       renderStationRows();
       renderIntersectionRows();
       renderRadiationRows();
